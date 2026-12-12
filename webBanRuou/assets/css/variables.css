@@ -1,0 +1,21 @@
+:root {
+  color-scheme: light;
+  --primary-wine: #6b1d2f;
+  --primary-deep: #351018;
+  --primary-hover: #511523;
+  --accent-gold: #b4833e;
+  --accent-gold-light: #e8d4b0;
+  --bg-page: #faf8f5;
+  --bg-surface: #ffffff;
+  --bg-cream: #f3efe8;
+  --text-main: #282321;
+  --text-muted: #77716c;
+  --border-light: #e9e4dd;
+  --success: #34745a;
+  --radius-card: 16px;
+  --radius-btn: 8px;
+  --shadow-soft: 0 12px 32px rgba(40, 35, 33, 0.07);
+  --shadow-hover: 0 18px 40px rgba(40, 35, 33, 0.13);
+  --font-body: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+}
