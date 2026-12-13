@@ -1,0 +1,12 @@
+:root {
+  color-scheme: light;
+  --ink: #24231f;
+  --muted: #77746d;
+  --paper: #f8f6f1;
+  --surface: #fffefa;
+  --line: #e7e2d9;
+  --olive: #6a7055;
+  --gold: #a88651;
+  --serif: "Playfair Display", Georgia, serif;
+  --sans: "DM Sans", "Segoe UI", sans-serif;
+}

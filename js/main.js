@@ -24,14 +24,22 @@ document.addEventListener('DOMContentLoaded', () => {
     cards.forEach((card) => {
       const matchesCategory = activeCategory === 'all' || card.dataset.category === activeCategory;
       const matchesRegion = activeRegion === 'all' || card.dataset.region === activeRegion;
-      const matchesSearch = !query || normalize(card.dataset.search).includes(query);
+      const matchesSearch = matchesSearchTerms(card, query);
       const visible = matchesCategory && matchesRegion && matchesSearch;
 
       card.hidden = !visible;
       if (visible) visibleCount += 1;
     });
 
-    emptyState.hidden = visibleCount > 0;
+    const shouldShowEmptyState = visibleCount === 0 && search.value.trim().length > 0;
+    emptyState.hidden = !shouldShowEmptyState;
+
+    if (shouldShowEmptyState) {
+      const title = emptyState.querySelector('strong');
+      const detail = emptyState.querySelector('small');
+      if (title) title.textContent = `Không tìm thấy sản phẩm với "${search.value.trim()}"`;
+      if (detail) detail.textContent = 'Hãy thử tên khác, thương hiệu hoặc nốt hương.';
+    }
   }
 
   function setCategory(category) {
@@ -56,6 +64,19 @@ document.addEventListener('DOMContentLoaded', () => {
     return card.querySelector('.price')?.textContent.trim() || '';
   }
 
+  function getCardSearchText(card) {
+    const name = getCardName(card);
+    const brand = getCardBrand(card);
+    const category = card.querySelector('.category-label')?.textContent.trim() || '';
+    return normalize(`${name} ${brand} ${category} ${card.dataset.search || ''}`);
+  }
+
+  function matchesSearchTerms(card, query) {
+    if (!query) return true;
+    const haystack = getCardSearchText(card);
+    return query.split(/\s+/).filter(Boolean).every((term) => haystack.includes(term));
+  }
+
   function closeSuggestions() {
     suggestions.hidden = true;
     search.setAttribute('aria-expanded', 'false');
@@ -73,18 +94,27 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    const queryTerms = query.split(/\s+/).filter(Boolean);
+
     currentSuggestions = cards
-      .map((card) => ({
-        card,
-        name: getCardName(card),
-        brand: getCardBrand(card),
-        haystack: normalize(`${getCardName(card)} ${getCardBrand(card)} ${card.dataset.search || ''}`),
-      }))
-      .filter((item) => item.haystack.includes(query))
+      .map((card) => {
+        const name = getCardName(card);
+        const brand = getCardBrand(card);
+        const nameNormalized = normalize(name);
+        const brandNormalized = normalize(brand);
+        const haystack = getCardSearchText(card);
+        return { card, name, brand, nameNormalized, brandNormalized, haystack };
+      })
+      .filter((item) => queryTerms.every((term) => item.haystack.includes(term)))
       .sort((a, b) => {
-        const aName = normalize(a.name);
-        const bName = normalize(b.name);
-        return Number(bName.startsWith(query)) - Number(aName.startsWith(query));
+        const rank = (item) => {
+          if (item.nameNormalized === query) return 0;
+          if (item.nameNormalized.startsWith(query)) return 1;
+          if (item.nameNormalized.includes(query)) return 2;
+          if (item.brandNormalized.includes(query)) return 3;
+          return 4;
+        };
+        return rank(a) - rank(b);
       })
       .slice(0, 6);
 
@@ -133,6 +163,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     search.value = getCardName(card);
     closeSuggestions();
+    const productGrid = document.querySelector('#product-grid');
+    productGrid?.style.removeProperty('min-height');
     filterProducts();
 
     card.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -166,22 +198,40 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  search.addEventListener('input', () => {
-    activeCategory = 'all';
+ search.addEventListener('input', () => {
+    const scrollPosition = window.scrollY;
+
     activeRegion = 'all';
+    activeCategory = 'all';
+
     document.querySelectorAll('.filter-btn').forEach((button) => {
       const active = button.dataset.filter === 'all';
       button.classList.toggle('active', active);
       button.setAttribute('aria-pressed', String(active));
     });
+
     filterProducts();
     renderSuggestions();
+
+    window.requestAnimationFrame(() => {
+      const previousScrollBehavior = document.documentElement.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = 'auto';
+      window.scrollTo(0, scrollPosition);
+      document.documentElement.style.scrollBehavior = previousScrollBehavior;
+    });
+
+    window.requestAnimationFrame(() => {
+      window.scrollTo(0, scrollPosition);
+    });
+
+    window.setTimeout(() => window.scrollTo(0, scrollPosition), 50);
+    window.setTimeout(() => window.scrollTo(0, scrollPosition), 200);
   });
 
   search.addEventListener('keydown', (event) => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
-      search.focus();
+      search.focus({ preventScroll: true });
       return;
     }
 
@@ -203,12 +253,21 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    if (event.key === 'Enter') {
+   if (event.key === 'Enter') {
       event.preventDefault();
       if (suggestionIndex >= 0 && currentSuggestions[suggestionIndex]) {
         selectSuggestion(currentSuggestions[suggestionIndex].card);
-      } else if (currentSuggestions.length > 0) {
-        selectSuggestion(currentSuggestions[0].card);
+      } else {
+        activeCategory = 'all';
+        activeRegion = 'all';
+        document.querySelectorAll('.filter-btn').forEach((button) => {
+          const active = button.dataset.filter === 'all';
+          button.classList.toggle('active', active);
+          button.setAttribute('aria-pressed', String(active));
+        });
+        closeSuggestions();
+        filterProducts();
+        document.querySelector('#products')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
   });
