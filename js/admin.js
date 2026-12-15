@@ -569,10 +569,10 @@ $(function () {
   }
 
   $('[data-admin-tab]').on('click', function () {
-    setTab(this.dataset.adminTab);
+    setTab(this.dataset.adminTab, { scroll: true });
   });
   $('[data-admin-tab-link]').on('click', function () {
-    setTab(this.dataset.adminTabLink);
+    setTab(this.dataset.adminTabLink, { scroll: true });
   });
   $('[data-open-product]').on('click', () => openProductModal(null));
   $('#btn-export-products').on('click', exportProducts);

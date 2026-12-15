@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/connect.php';
+
 $escape = static function (string $value): string {
     return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 };
@@ -498,3 +500,5 @@ $products = [
   </aside>
 </body>
 </html>
+
+
