@@ -1,0 +1,75 @@
+# SILLAGE PARFUMERIE — Website Thương Mại Điện Tử Nước Hoa
+
+Đồ án môn học **Phát triển ứng dụng web (IS207)** — Trường Đại học Công nghệ Thông tin, ĐHQG TP.HCM (UIT).
+
+* **Giảng viên hướng dẫn:** ThS. Mai Xuân Hùng (hungmx@uit.edu.vn)
+* **Sinh viên thực hiện:** Nguyễn Ngọc Anh Duy — MSSV: 24520387
+                        ** Phan Thanh Cảnh — MSSV: 24520387
+                        ** Lê Trung Kiên — MSSV: 23520798
+* **Kho mã nguồn GitHub:** https://github.com/anhduyzozo/IS207
+
+---
+
+## 1. Cấu trúc thư mục dự án
+
+```text
+IS207_DoAn_Sillage/
+├── source/                         # Mã nguồn chính của website
+│   ├── assets/                     # Hình ảnh sản phẩm, biểu tượng và các tệp CSS
+│   ├── js/                         # Mã xử lý tương tác jQuery (giỏ hàng, thanh toán, tài khoản, admin, địa chỉ)
+│   ├── index.html                  # Trang chủ & danh sách bộ sưu tập nước hoa
+│   ├── index.php                   # Tệp khởi chạy phía máy chủ PHP
+│   ├── auth.html                   # Trang đăng nhập & đăng ký thành viên
+│   ├── checkout.html               # Trang thanh toán đơn hàng
+│   ├── profile.html                # Trang hồ sơ cá nhân, lịch sử đơn hàng & điểm thưởng
+│   ├── admin.html                  # Trang quản trị hệ thống (Admin Dashboard)
+│   └── README.md                   # Tài liệu giới thiệu & hướng dẫn sử dụng
+├── doc/                            # Tài liệu báo cáo và hướng dẫn
+│   ├── huongdancaidatvasudung.doc  # Hướng dẫn cài đặt, sử dụng và phân quyền tài khoản
+│   └── báo cáo.doc                 # Báo cáo đồ án môn học
+└── database/                       # Cơ sở dữ liệu hệ thống
+    └── sillage_db.sql              # Tệp sao lưu cơ sở dữ liệu MySQL
+```
+
+---
+
+## 2. Công nghệ sử dụng
+
+* **Giao diện (Frontend):** HTML5, CSS3, jQuery 3.7.1.
+* **Máy chủ & Lưu trữ:** PHP, MySQL (XAMPP) kết hợp `localStorage` để lưu trạng thái giỏ hàng, phiên đăng nhập, điểm thành viên và dữ liệu quản trị.
+
+---
+
+## 3. Hướng dẫn cài đặt và chạy dự án
+
+### Cách 1: Chạy qua môi trường XAMPP (PHP & MySQL)
+1. Khởi động **Apache** và **MySQL** trong **XAMPP Control Panel**.
+2. Chép toàn bộ thư mục `source/` vào `C:\xampp\htdocs\IS207_WebBanNuocHoa`.
+3. Mở `http://localhost/phpmyadmin`, tạo cơ sở dữ liệu `sillage_db` (bảng mã `utf8mb4_unicode_ci`) và **Import** tệp `database/sillage_db.sql`.
+4. Truy cập trình duyệt tại địa chỉ: `http://localhost/IS207_WebBanNuocHoa/`.
+
+### Cách 2: Chạy trực tiếp trên VS Code (Live Server)
+1. Mở thư mục `source/` bằng **Visual Studio Code**.
+2. Nhấp chuột phải vào tệp `index.html` và chọn **Open with Live Server**.
+
+---
+
+## 4. Tài khoản thử nghiệm & Phân quyền chức năng
+
+| Vai trò | Email đăng nhập | Mật khẩu | Quyền hạn chính |
+| :--- | :--- | :--- | :--- |
+| **Quản trị viên (Admin)** | `admin@sillage.vn` | `admin123` | Quản lý sản phẩm, duyệt đơn hàng và điều chỉnh điểm thành viên tại `admin.html` |
+| **Khách hàng (User)** | `khachhang@sillage.vn` | `123456` | Mua sắm, áp mã giảm giá, tích điểm & đổi điểm thanh toán, quản lý hồ sơ cá nhân |
+
+### Chức năng theo từng vai trò
+
+* **Khách hàng (User & Khách vãng lai):**
+  * **Tìm kiếm & Lọc sản phẩm:** Tìm nhanh theo tên nước hoa, thương hiệu, nốt hương (hỗ trợ tiếng Việt không dấu); lọc theo nhóm hương và xuất xứ.
+  * **Giỏ hàng (Cart Drawer):** Thêm/cập nhật số lượng sản phẩm, theo dõi mốc miễn phí vận chuyển (5.000.000₫), chọn tối đa 2 mẫu thử 2ml miễn phí và tùy chọn gói quà kèm thiệp viết tay.
+  * **Thanh toán (`checkout.html`):** Chọn địa chỉ hành chính 3 cấp (Tỉnh/TP – Quận/Huyện – Phường/Xã), chọn hình thức vận chuyển (Tiêu chuẩn / Hỏa tốc 2H), phương thức thanh toán (COD / VietQR / VNPAY) và áp mã giảm giá (`SILLAGE10`, `FREESHIP`).
+  * **Tài khoản & Tích điểm (`profile.html`):** Đăng ký tài khoản (tặng sẵn 50 điểm), tích 10 điểm cho mỗi 100.000₫ giá trị đơn hàng, quy đổi điểm giảm giá trực tiếp khi thanh toán (`1 điểm = 100₫`), theo dõi hạng thành viên (Member / Silver / Gold) và lịch sử đơn hàng.
+* **Quản trị viên (Admin — `admin.html`):**
+  * **Tổng quan (Dashboard):** Thống kê doanh thu, tổng số đơn hàng, số sản phẩm và số lượng thành viên.
+  * **Quản lý sản phẩm:** Thêm mới, chỉnh sửa thông tin/hình ảnh/giá bán và xóa sản phẩm.
+  * **Quản lý đơn hàng:** Xem chi tiết và cập nhật trạng thái đơn (`Chờ xác nhận` → `Đang giao hàng` → `Hoàn thành` / `Đã hủy`).
+  * **Quản lý thành viên:** Theo dõi danh sách tài khoản, hạng thành viên và điều chỉnh điểm thưởng.

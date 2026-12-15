@@ -8,6 +8,9 @@
   <title>Sillage — Nước hoa & câu chuyện hương thơm</title>
   <link rel="stylesheet" href="assets/css/variables.css">
   <link rel="stylesheet" href="assets/css/style.css">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous" defer></script>
+  <script src="js/account.js" defer></script>
+  <script src="js/product-store.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
 <body>
@@ -28,7 +31,8 @@
           <a href="#products">Nước hoa</a>
           <a href="#stories">Tạp chí hương</a>
         </nav>
-        <button class="cart-btn" id="cart-toggle" type="button" aria-live="polite">
+        <div class="account-nav" data-account-nav aria-label="Tài khoản"></div>
+        <button class="cart-btn" id="cart-toggle" type="button" aria-live="polite" aria-controls="cart-drawer" aria-expanded="false">
           <span aria-hidden="true">♧</span> Giỏ hàng <span class="cart-count" id="cart-count">0</span>
         </button>
       </div>
@@ -136,6 +140,7 @@
           <strong>Không tìm thấy sản phẩm phù hợp</strong>
           <small>Hãy thử tên khác, thương hiệu hoặc nốt hương.</small>
         </p>
+        <p class="product-data-message" id="product-data-message" role="status" aria-live="polite" hidden></p>
         <div class="product-grid" id="product-grid">
           <article class="product-card" data-category="floral" data-region="europe" data-search="Chanel Coco Mademoiselle Pháp Paris hoa cam hoa hồng patchouli floral">
             <div class="product-thumb tone-blush"><span class="origin-tag">PHÁP · PARIS</span><span class="product-badge">ĐƯỢC YÊU THÍCH</span><div class="product-bottle bottle-square bottle-clear"><i>COCO<br>MADEMOISELLE</i></div></div>
@@ -211,5 +216,57 @@
     <div class="container footer-inner"><a class="logo footer-logo" href="#home">SILLAGE<span>®</span></a><p>Một dấu hương riêng. Một câu chuyện của bạn.</p><span>© 2026 Sillage Parfumerie</span></div>
   </footer>
   <div class="toast" id="cart-toast" role="status" aria-live="polite"></div>
+  <div class="cart-backdrop" id="cart-backdrop" aria-hidden="true"></div>
+  <aside class="cart-drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title" aria-hidden="true" inert>
+    <header class="cart-drawer__header">
+      <h2 id="cart-drawer-title">Giỏ hàng của bạn (<span id="cart-item-count">0</span>)</h2>
+      <button class="cart-drawer__close" id="cart-close" type="button" aria-label="Đóng giỏ hàng">×</button>
+    </header>
+    <section class="cart-shipping" aria-label="Tiến độ miễn phí vận chuyển">
+      <p class="cart-shipping__message" id="cart-shipping-message"></p>
+      <div class="cart-shipping__track" id="cart-shipping-progress" role="progressbar" aria-label="Tiến độ đạt miễn phí vận chuyển" aria-valuemin="0" aria-valuemax="5000000" aria-valuenow="0">
+        <span id="cart-shipping-progress-fill"></span>
+      </div>
+    </section>
+    <div class="cart-drawer__content">
+      <div class="cart-empty" id="cart-empty" hidden>
+        <span class="cart-empty__mark" aria-hidden="true">S</span>
+        <h3>Giỏ hàng đang chờ một mùi hương.</h3>
+        <p>Hãy chọn một câu chuyện hương thơm dành riêng cho bạn.</p>
+        <a class="cart-empty__link" id="cart-empty-link" href="#products">Khám phá bộ sưu tập <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="cart-items" id="cart-items" aria-live="polite"></div>
+      <div class="cart-extras" id="cart-extras">
+        <section class="cart-samples" aria-labelledby="cart-samples-title">
+          <div class="cart-section-heading">
+            <h3 id="cart-samples-title">Mẫu thử 2ml miễn phí</h3>
+            <span>Tối đa 2 mùi hương</span>
+          </div>
+          <div class="cart-samples__options">
+            <label><input type="checkbox" name="cart-sample" value="Hoa hồng & mẫu đơn"><span>Hoa hồng & mẫu đơn</span></label>
+            <label><input type="checkbox" name="cart-sample" value="Cam bergamot"><span>Cam bergamot</span></label>
+            <label><input type="checkbox" name="cart-sample" value="Gỗ đàn hương"><span>Gỗ đàn hương</span></label>
+            <label><input type="checkbox" name="cart-sample" value="Vanilla & hổ phách"><span>Vanilla & hổ phách</span></label>
+          </div>
+        </section>
+        <section class="cart-gift">
+          <label class="cart-gift__toggle" for="cart-gift-wrap">
+            <input id="cart-gift-wrap" type="checkbox">
+            <span>Gói quà cao cấp & kèm thiệp viết tay</span>
+          </label>
+          <div class="cart-gift__message" id="cart-gift-message-wrap" hidden>
+            <label for="cart-gift-message">Lời chúc ngắn</label>
+            <textarea id="cart-gift-message" rows="3" maxlength="160" placeholder="Viết lời nhắn của bạn..."></textarea>
+            <span>Tối đa 160 ký tự</span>
+          </div>
+        </section>
+      </div>
+    </div>
+    <footer class="cart-drawer__footer">
+      <div class="cart-subtotal"><span>Tạm tính</span><strong id="cart-subtotal">0₫</strong></div>
+      <a class="cart-checkout" id="cart-checkout" href="checkout.html" aria-disabled="true" tabindex="-1">Tiến hành thanh toán <span aria-hidden="true">↗</span></a>
+      <p>Phí vận chuyển được xác nhận ở bước tiếp theo.</p>
+    </footer>
+  </aside>
 </body>
 </html>

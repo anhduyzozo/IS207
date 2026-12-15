@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8f6f1">
+  <meta name="description" content="Thông tin thành viên, đơn hàng và điểm thưởng SILLAGE.">
+  <title>Tài khoản của tôi — Sillage Parfumerie</title>
+  <link rel="stylesheet" href="assets/css/variables.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/account.css">
+  <link rel="stylesheet" href="assets/css/profile.css">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous" defer></script>
+  <script src="js/account.js" defer></script>
+  <script src="js/vietnam-address.js" defer></script>
+  <script src="js/profile.js" defer></script>
+</head>
+<body class="account-page profile-page">
+  <header class="account-header">
+    <div class="container account-header__inner">
+      <a class="logo" href="index.html" aria-label="Sillage — Trang chủ">SILLAGE<span>®</span></a>
+      <div class="account-header__actions">
+        <a class="account-header__back" href="index.html">← Tiếp tục mua sắm</a>
+        <div data-account-nav aria-label="Tài khoản"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="profile-shell">
+    <div class="profile-heading">
+      <div>
+        <span class="section-kicker">SILLAGE PRIVILEGE</span>
+        <h1>Tài khoản của tôi</h1>
+      </div>
+      <p>Những dấu hương và quyền lợi dành riêng cho bạn.</p>
+    </div>
+    <p class="account-message" id="profile-message" role="status" aria-live="polite"></p>
+
+    <section class="member-card" aria-labelledby="member-name">
+      <div class="member-card__top">
+        <div>
+          <span class="member-card__eyebrow">THẺ THÀNH VIÊN · SILLAGE</span>
+          <h2 id="member-name">Thành viên SILLAGE</h2>
+          <span class="member-card__email" id="member-email"></span>
+        </div>
+        <span class="member-card__tier" id="member-tier">Member</span>
+      </div>
+      <div class="member-card__balance">
+        <strong><span id="member-points">0</span><small> điểm khả dụng</small></strong>
+        <span id="member-lifetime">Tổng tích lũy 0 điểm</span>
+      </div>
+      <div class="member-progress" role="progressbar" aria-label="Tiến trình lên hạng" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span id="member-progress-bar"></span>
+      </div>
+      <p class="member-card__hint" id="member-progress-hint"></p>
+      <span class="member-card__watermark" aria-hidden="true">S</span>
+    </section>
+
+    <div class="profile-tabs" role="tablist" aria-label="Thông tin tài khoản">
+      <button id="profile-tab-info" type="button" role="tab" aria-selected="true" aria-controls="profile-panel-info" data-profile-tab="info">Thông tin &amp; Địa chỉ mặc định</button>
+      <button id="profile-tab-orders" type="button" role="tab" aria-selected="false" aria-controls="profile-panel-orders" data-profile-tab="orders">Lịch sử đơn hàng</button>
+      <button id="profile-tab-points" type="button" role="tab" aria-selected="false" aria-controls="profile-panel-points" data-profile-tab="points">Lịch sử tích điểm</button>
+    </div>
+
+    <section class="profile-panel" id="profile-panel-info" role="tabpanel" aria-labelledby="profile-tab-info" data-profile-panel="info">
+      <div class="profile-panel__heading">
+        <div>
+          <h2>Thông tin &amp; Địa chỉ mặc định</h2>
+          <p>Thông tin này sẽ được điền sẵn khi bạn đặt hàng lần tới.</p>
+        </div>
+      </div>
+      <form class="profile-form" id="profile-form" novalidate>
+        <div class="profile-field">
+          <label for="profile-name">Họ và tên</label>
+          <input id="profile-name" type="text" autocomplete="name" required>
+          <small class="profile-error" id="error-profile-name"></small>
+        </div>
+        <div class="profile-field">
+          <label for="profile-email">Email</label>
+          <input id="profile-email" type="email" readonly>
+          <small class="profile-field__note">Email đăng nhập không thể thay đổi tại đây.</small>
+        </div>
+        <div class="profile-field">
+          <label for="profile-phone">Số điện thoại</label>
+          <input id="profile-phone" type="tel" inputmode="tel" autocomplete="tel" required>
+          <small class="profile-error" id="error-profile-phone"></small>
+        </div>
+        <div class="profile-field profile-field--full">
+          <span class="profile-field__label">Địa chỉ mặc định <span>(không bắt buộc)</span></span>
+        </div>
+        <div class="profile-field">
+          <label for="default-city">Tỉnh / Thành phố</label>
+          <select id="default-city">
+            <option value="">Chọn Tỉnh / Thành phố</option>
+          </select>
+        </div>
+        <div class="profile-field">
+          <label for="default-district">Quận / Huyện</label>
+          <select id="default-district" disabled>
+            <option value="">Chọn Quận / Huyện</option>
+          </select>
+        </div>
+        <div class="profile-field">
+          <label for="default-ward">Phường / Xã</label>
+          <select id="default-ward" disabled>
+            <option value="">Chọn Phường / Xã</option>
+          </select>
+        </div>
+        <div class="profile-field">
+          <label for="default-street">Số nhà, tên đường</label>
+          <input id="default-street" type="text" autocomplete="street-address">
+        </div>
+        <p class="profile-form__message" id="profile-save-message" role="status" aria-live="polite"></p>
+        <button class="account-submit profile-save" type="submit">Lưu thông tin <span aria-hidden="true">↗</span></button>
+      </form>
+    </section>
+
+    <section class="profile-panel" id="profile-panel-orders" role="tabpanel" aria-labelledby="profile-tab-orders" data-profile-panel="orders" hidden>
+      <div class="profile-panel__heading">
+        <div>
+          <h2>Lịch sử đơn hàng</h2>
+          <p>Các đơn hàng được đặt khi bạn đăng nhập tài khoản SILLAGE này.</p>
+        </div>
+      </div>
+      <div class="profile-history" id="profile-orders"></div>
+    </section>
+
+    <section class="profile-panel" id="profile-panel-points" role="tabpanel" aria-labelledby="profile-tab-points" data-profile-panel="points" hidden>
+      <div class="profile-panel__heading">
+        <div>
+          <h2>Lịch sử tích điểm</h2>
+          <p>Điểm cộng và đổi điểm được ghi lại theo từng giao dịch.</p>
+        </div>
+      </div>
+      <div class="profile-history" id="profile-points-history"></div>
+    </section>
+  </main>
+</body>
+</html>

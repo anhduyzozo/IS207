@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8f6f1">
+  <meta name="description" content="Hoàn tất đơn hàng nước hoa tại Sillage Parfumerie.">
+  <title>Thanh toán — Sillage Parfumerie</title>
+  <link rel="stylesheet" href="assets/css/variables.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/checkout.css">
+  <link rel="stylesheet" href="assets/css/account.css">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous" defer></script>
+  <script src="js/account.js" defer></script>
+  <script src="js/vietnam-address.js" defer></script>
+  <script src="js/checkout.js" defer></script>
+</head>
+<body class="checkout-page">
+  <header class="checkout-header">
+    <div class="container checkout-header__inner">
+      <a class="logo" href="index.html" aria-label="Sillage — Trang chủ">SILLAGE<span>®</span></a>
+      <div class="checkout-header__actions">
+        <div data-account-nav aria-label="Tài khoản"></div>
+        <a class="checkout-header__back" href="index.html">← Quay lại tiếp tục mua sắm</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="checkout-shell">
+    <div class="checkout-intro">
+      <span class="section-kicker">SILLAGE PARFUMERIE · MỘT DẤU HƯƠNG RIÊNG</span>
+      <h1>Hoàn tất đơn hàng</h1>
+      <p>Vui lòng cung cấp thông tin nhận hàng và chọn phương thức thanh toán.</p>
+    </div>
+
+    <div class="checkout-layout">
+      <form class="checkout-form" id="checkout-form" novalidate>
+        <section class="checkout-section" aria-labelledby="contact-title">
+          <div class="checkout-section__heading">
+            <span class="checkout-step">01</span>
+            <div>
+              <h2 id="contact-title">Thông tin liên hệ</h2>
+              <p>Thông tin dùng để xác nhận và cập nhật đơn hàng.</p>
+            </div>
+          </div>
+          <div class="checkout-fields">
+            <div class="checkout-field checkout-field--full">
+              <label for="customer-name">Họ và tên người nhận <span aria-hidden="true">*</span></label>
+              <input id="customer-name" name="name" type="text" autocomplete="name" placeholder="Nguyễn Minh Anh" required aria-describedby="error-customer-name">
+              <small class="field-error" id="error-customer-name"></small>
+            </div>
+            <div class="checkout-field">
+              <label for="customer-phone">Số điện thoại <span aria-hidden="true">*</span></label>
+              <input id="customer-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="0912 345 678" required aria-describedby="error-customer-phone">
+              <small class="field-error" id="error-customer-phone"></small>
+            </div>
+            <div class="checkout-field">
+              <label for="customer-email">Email <span aria-hidden="true">*</span></label>
+              <input id="customer-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="ban@email.com" required aria-describedby="error-customer-email">
+              <small class="field-error" id="error-customer-email"></small>
+            </div>
+          </div>
+        </section>
+
+        <section class="checkout-section" aria-labelledby="address-title">
+          <div class="checkout-section__heading">
+            <span class="checkout-step">02</span>
+            <div>
+              <h2 id="address-title">Địa chỉ nhận hàng</h2>
+              <p>Chọn địa chỉ mẫu hoặc nhập thông tin nơi nhận.</p>
+            </div>
+          </div>
+          <div class="checkout-fields">
+            <div class="checkout-field">
+              <label for="customer-city">Tỉnh / Thành phố <span aria-hidden="true">*</span></label>
+              <select id="customer-city" name="city" required aria-describedby="error-customer-city">
+                <option value="">Chọn Tỉnh / Thành phố</option>
+              </select>
+              <small class="field-error" id="error-customer-city"></small>
+            </div>
+            <div class="checkout-field">
+              <label for="customer-district">Quận / Huyện <span aria-hidden="true">*</span></label>
+              <select id="customer-district" name="district" required disabled aria-describedby="error-customer-district">
+                <option value="">Chọn Quận / Huyện</option>
+              </select>
+              <small class="field-error" id="error-customer-district"></small>
+            </div>
+            <div class="checkout-field checkout-field--full">
+              <label for="customer-ward">Phường / Xã <span aria-hidden="true">*</span></label>
+              <select id="customer-ward" name="ward" required disabled aria-describedby="error-customer-ward">
+                <option value="">Chọn Phường / Xã</option>
+              </select>
+              <small class="field-error" id="error-customer-ward"></small>
+            </div>
+            <div class="checkout-field checkout-field--full">
+              <label for="customer-street">Số nhà, tên đường <span aria-hidden="true">*</span></label>
+              <input id="customer-street" name="street" type="text" autocomplete="street-address" placeholder="12 Nguyễn Huệ" required aria-describedby="error-customer-street">
+              <small class="field-error" id="error-customer-street"></small>
+            </div>
+            <div class="checkout-field checkout-field--full">
+              <label for="customer-note">Ghi chú giao hàng <span class="field-optional">(không bắt buộc)</span></label>
+              <textarea id="customer-note" name="note" rows="3" maxlength="240" placeholder="Hướng dẫn giao hàng hoặc lưu ý cho người giao..."></textarea>
+            </div>
+          </div>
+        </section>
+
+        <fieldset class="checkout-section checkout-choice-section">
+          <legend class="checkout-section__heading">
+            <span class="checkout-step">03</span>
+            <span>
+              <strong>Phương thức vận chuyển</strong>
+              <small>Chọn thời gian giao hàng phù hợp.</small>
+            </span>
+          </legend>
+          <div class="checkout-radio-list">
+            <label class="choice-card" for="shipping-standard">
+              <input id="shipping-standard" type="radio" name="shipping" value="standard" checked>
+              <span class="choice-card__radio" aria-hidden="true"></span>
+              <span class="choice-card__copy">
+                <strong>Giao hàng tiêu chuẩn</strong>
+                <small>2–4 ngày · Đóng gói bảo hiểm hàng dễ vỡ</small>
+              </span>
+              <span class="choice-card__price" id="standard-shipping-price">35.000₫</span>
+            </label>
+            <label class="choice-card" for="shipping-express">
+              <input id="shipping-express" type="radio" name="shipping" value="express">
+              <span class="choice-card__radio" aria-hidden="true"></span>
+              <span class="choice-card__copy">
+                <strong>Giao hỏa tốc nội thành 2H</strong>
+                <small>Nhận trong 2 giờ · Chỉ áp dụng khu vực nội thành</small>
+              </span>
+              <span class="choice-card__price">60.000₫</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="checkout-section checkout-choice-section">
+          <legend class="checkout-section__heading">
+            <span class="checkout-step">04</span>
+            <span>
+              <strong>Phương thức thanh toán</strong>
+              <small>Thông tin thanh toán được xác nhận cùng đơn hàng.</small>
+            </span>
+          </legend>
+          <div class="checkout-radio-list checkout-payment-list">
+            <div class="payment-option">
+              <label class="choice-card" for="payment-cod">
+                <input id="payment-cod" type="radio" name="payment" value="cod" checked>
+                <span class="choice-card__radio" aria-hidden="true"></span>
+                <span class="choice-card__copy">
+                  <strong>Thanh toán khi nhận hàng (COD)</strong>
+                  <small>Thanh toán trực tiếp khi đơn được giao.</small>
+                </span>
+              </label>
+              <div class="payment-detail payment-detail--note" data-payment-detail="cod">
+                Quý khách có thể kiểm tra tình trạng niêm phong bên ngoài hộp trước khi thanh toán.
+              </div>
+            </div>
+            <div class="payment-option">
+              <label class="choice-card" for="payment-vietqr">
+                <input id="payment-vietqr" type="radio" name="payment" value="vietqr">
+                <span class="choice-card__radio" aria-hidden="true"></span>
+                <span class="choice-card__copy">
+                  <strong>Chuyển khoản ngân hàng (VietQR)</strong>
+                  <small>Quét mã QR minh họa để xem nội dung đơn hàng.</small>
+                </span>
+              </label>
+              <div class="payment-detail payment-detail--qr" data-payment-detail="vietqr" hidden>
+                <div class="qr-placeholder" role="img" aria-label="Mã QR minh họa, không dùng để chuyển khoản">
+                  <svg viewBox="0 0 120 120" aria-hidden="true">
+                    <rect width="120" height="120" fill="#fffefa"/>
+                    <g fill="#24231f">
+                      <path d="M5 5h34v34H5zm6 6v22h22V11zM81 5h34v34H81zm6 6v22h22V11zM5 81h34v34H5zm6 6v22h22V87z"/>
+                      <path d="M15 15h14v14H15zm76 0h14v14H91zM15 91h14v14H15zM47 5h8v8h-8zm10 8h9v8h-9zm-9 10h8v8h-8zm11 8h10v8H59zm9-19h8v12h-8zm-20 27h8v10h-8zm15 4h8v8h-8zm12-5h8v12h-8zm8 12h8v8h-8zm9-7h8v8h-8zm-43 9h8v9h-8zm11 0h9v8h-9zm13 11h8v8h-8zm12-1h10v8H85zm-39 6h8v8h-8zm11-2h8v12h-8zm-11 13h8v8h-8zm11 11h10v8h-10zm13-11h8v8h-8zm10 10h8v8h-8zm10-11h8v10h-8zm-20 22h8v8h-8zm12 0h8v8h-8zm11 0h10v8H93z"/>
+                    </g>
+                  </svg>
+                  <span>MÃ MINH HỌA</span>
+                </div>
+                <div class="payment-detail__copy">
+                  <span>Mã QR chỉ dùng minh họa, chưa kết nối tài khoản nhận tiền.</span>
+                  <p>Số tiền <strong id="vietqr-amount">0₫</strong></p>
+                  <p>Nội dung <strong id="vietqr-reference">SILLAGE THANHTOAN</strong></p>
+                </div>
+              </div>
+            </div>
+            <div class="payment-option">
+              <label class="choice-card" for="payment-vnpay">
+                <input id="payment-vnpay" type="radio" name="payment" value="vnpay">
+                <span class="choice-card__radio" aria-hidden="true"></span>
+                <span class="choice-card__copy">
+                  <strong>Ví điện tử VNPAY / Thẻ ngân hàng</strong>
+                  <small>Thanh toán điện tử sẽ được xác nhận sau khi đặt đơn.</small>
+                </span>
+              </label>
+              <div class="payment-detail payment-detail--note" data-payment-detail="vnpay" hidden>
+                Cổng VNPAY chưa được kết nối. Đây là lựa chọn minh họa cho bản xem trước.
+              </div>
+            </div>
+          </div>
+        </fieldset>
+      </form>
+
+      <aside class="checkout-summary" aria-labelledby="checkout-summary-title">
+        <div class="checkout-summary__header">
+          <div>
+            <span class="section-kicker">THE SCENT EDIT</span>
+            <h2 id="checkout-summary-title">Đơn hàng của bạn</h2>
+          </div>
+          <span class="checkout-summary__count" id="checkout-count">0 sản phẩm</span>
+        </div>
+        <div class="checkout-summary__items" id="checkout-items"></div>
+        <div class="checkout-summary__extras" id="checkout-extras" hidden></div>
+        <div class="checkout-summary__empty" id="checkout-empty" hidden>
+          Giỏ hàng đang trống. Hãy quay lại bộ sưu tập để chọn mùi hương yêu thích.
+          <a href="index.html#products">Khám phá bộ sưu tập <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="checkout-voucher">
+          <label for="voucher-code">Mã giảm giá</label>
+          <div class="checkout-voucher__controls">
+            <input id="voucher-code" type="text" autocomplete="off" placeholder="Nhập mã giảm giá">
+            <button type="button" id="voucher-apply">Áp dụng</button>
+          </div>
+          <p class="voucher-message" id="voucher-message" aria-live="polite"></p>
+          <div class="voucher-hints"><span>SILLAGE10</span><span>FREESHIP</span></div>
+        </div>
+        <section class="checkout-loyalty" id="checkout-loyalty" aria-labelledby="checkout-loyalty-title" hidden>
+          <div class="checkout-loyalty__heading">
+            <div>
+              <span class="section-kicker">SILLAGE PRIVILEGE</span>
+              <h3 id="checkout-loyalty-title">Điểm thành viên</h3>
+            </div>
+            <strong><span id="available-points">0</span> điểm</strong>
+          </div>
+          <p class="checkout-loyalty__earning">Tích 10 điểm cho mỗi 100.000₫ giá trị sản phẩm sau ưu đãi.</p>
+          <label class="checkout-loyalty__toggle" for="use-points">
+            <input id="use-points" type="checkbox">
+            <span class="checkout-loyalty__check" aria-hidden="true"></span>
+            <span>Dùng điểm giảm giá <small>(1 điểm = 100₫)</small></span>
+          </label>
+          <div class="checkout-loyalty__controls" id="points-use-controls" hidden>
+            <label for="points-to-use">Số điểm muốn dùng</label>
+            <div>
+              <input id="points-to-use" type="number" min="0" step="1" value="0" inputmode="numeric" disabled>
+              <span>điểm</span>
+            </div>
+            <small id="points-use-hint">Chọn tối đa số điểm khả dụng.</small>
+          </div>
+        </section>
+        <p class="checkout-member-note" id="checkout-member-note" hidden>
+          <a href="auth.html?next=checkout.html">Đăng nhập</a> để tích lũy và sử dụng điểm thành viên.
+        </p>
+        <div class="checkout-totals" aria-live="polite">
+          <div><span>Tạm tính</span><strong id="checkout-subtotal">0₫</strong></div>
+          <div><span>Phí vận chuyển</span><strong id="checkout-shipping">0₫</strong></div>
+          <div class="checkout-totals__discount" id="checkout-discount-row" hidden><span>Giảm giá</span><strong id="checkout-discount">−0₫</strong></div>
+          <div class="checkout-totals__discount" id="checkout-points-row" hidden><span>Điểm thành viên</span><strong id="checkout-points-discount">−0₫</strong></div>
+          <div class="checkout-totals__grand"><span>Tổng thanh toán</span><strong id="checkout-total">0₫</strong></div>
+          <p class="checkout-totals__note">Đã bao gồm thuế theo quy định.</p>
+        </div>
+        <button class="checkout-submit" id="checkout-submit" type="submit" form="checkout-form" disabled>Hoàn tất đặt hàng <span aria-hidden="true">↗</span></button>
+        <p class="checkout-form-message" id="checkout-form-message" role="status" aria-live="polite"></p>
+        <p class="checkout-secure">Thông tin của bạn được sử dụng để xử lý đơn hàng.</p>
+      </aside>
+    </div>
+  </main>
+
+  <div class="order-modal" id="order-modal" aria-hidden="true">
+    <div class="order-modal__backdrop" data-close-order></div>
+    <section class="order-card" role="dialog" aria-modal="true" aria-labelledby="order-modal-title" aria-describedby="order-modal-description" tabindex="-1">
+      <button class="order-card__close" type="button" aria-label="Đóng xác nhận" data-close-order>×</button>
+      <span class="order-card__mark" aria-hidden="true">S</span>
+      <span class="section-kicker">SILLAGE PARFUMERIE · MERCI</span>
+      <h2 id="order-modal-title">Cảm ơn bạn đã tin chọn.</h2>
+      <p class="order-card__description" id="order-modal-description">Đơn hàng của bạn đã được ghi nhận.</p>
+      <div class="order-card__reference">MÃ ĐƠN HÀNG <strong id="order-number"></strong></div>
+      <div class="order-card__recipient" id="order-recipient"></div>
+      <a class="btn-primary order-card__home" href="index.html">Quay về trang chủ <span aria-hidden="true">↗</span></a>
+    </section>
+  </div>
+</body>
+</html>

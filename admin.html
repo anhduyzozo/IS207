@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8f6f1">
+  <meta name="description" content="Quản trị sản phẩm, đơn hàng và thành viên SILLAGE.">
+  <title>Trang quản trị — Sillage Parfumerie</title>
+  <link rel="stylesheet" href="assets/css/variables.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/account.css">
+  <link rel="stylesheet" href="assets/css/admin.css">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous" defer></script>
+  <script src="js/account.js" defer></script>
+  <script src="js/product-store.js" defer></script>
+  <script src="js/admin.js" defer></script>
+</head>
+<body class="account-page admin-page">
+  <header class="account-header">
+    <div class="container account-header__inner">
+      <a class="logo" href="index.html" aria-label="Sillage — Trang chủ">SILLAGE<span>®</span></a>
+      <div class="account-header__actions">
+        <a class="account-header__back" href="index.html">← Về cửa hàng</a>
+        <div data-account-nav aria-label="Tài khoản"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="admin-layout">
+    <aside class="admin-sidebar" aria-label="Điều hướng quản trị">
+      <div class="admin-sidebar__brand">
+        <span class="section-kicker">SILLAGE</span>
+        <strong>Quản trị cửa hàng</strong>
+      </div>
+      <nav class="admin-sidebar__nav" role="tablist" aria-orientation="vertical" aria-label="Các khu vực quản trị">
+        <button id="admin-tab-overview" type="button" role="tab" aria-selected="true" aria-controls="admin-panel-overview" data-admin-tab="overview">
+          <span aria-hidden="true">01</span> Tổng quan
+        </button>
+        <button id="admin-tab-products" type="button" role="tab" aria-selected="false" aria-controls="admin-panel-products" data-admin-tab="products">
+          <span aria-hidden="true">02</span> Sản phẩm
+        </button>
+        <button id="admin-tab-orders" type="button" role="tab" aria-selected="false" aria-controls="admin-panel-orders" data-admin-tab="orders">
+          <span aria-hidden="true">03</span> Đơn hàng
+        </button>
+        <button id="admin-tab-members" type="button" role="tab" aria-selected="false" aria-controls="admin-panel-members" data-admin-tab="members">
+          <span aria-hidden="true">04</span> Thành viên &amp; điểm
+        </button>
+      </nav>
+      <a class="admin-sidebar__home" href="index.html">← Quay lại cửa hàng</a>
+    </aside>
+
+    <main class="admin-main">
+      <div class="admin-main__top">
+        <div>
+          <span class="section-kicker">SILLAGE · ADMIN</span>
+          <h1 id="admin-page-title">Tổng quan</h1>
+        </div>
+      </div>
+      <p class="admin-message" id="admin-message" role="status" aria-live="polite"></p>
+      <div class="admin-notice">
+        <strong>Bản trải nghiệm cục bộ</strong>
+        <span>Phân quyền và dữ liệu trong localStorage chỉ dùng minh họa, không thay thế quản trị an toàn phía máy chủ.</span>
+      </div>
+
+      <section class="admin-panel" id="admin-panel-overview" role="tabpanel" aria-labelledby="admin-tab-overview" data-admin-panel="overview">
+        <div class="admin-kpis">
+          <article class="admin-kpi">
+            <span>Tổng doanh thu</span>
+            <strong id="admin-revenue">0₫</strong>
+            <small>Từ các đơn hoàn thành</small>
+          </article>
+          <article class="admin-kpi">
+            <span>Tổng số đơn hàng</span>
+            <strong id="admin-order-count">0</strong>
+            <small>Toàn bộ trạng thái</small>
+          </article>
+          <article class="admin-kpi">
+            <span>Sản phẩm đang bán</span>
+            <strong id="admin-product-count">0</strong>
+            <small>Trong danh mục cửa hàng</small>
+          </article>
+          <article class="admin-kpi">
+            <span>Tổng thành viên</span>
+            <strong id="admin-member-count">0</strong>
+            <small>Tài khoản khách hàng</small>
+          </article>
+        </div>
+        <section class="admin-card">
+          <div class="admin-card__heading">
+            <div>
+              <span class="section-kicker">CẬP NHẬT GẦN ĐÂY</span>
+              <h2>5 đơn hàng mới nhất</h2>
+            </div>
+            <button type="button" class="admin-text-button" data-admin-tab-link="orders">Xem tất cả</button>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày đặt</th><th>Tổng thanh toán</th><th>Trạng thái</th></tr></thead>
+              <tbody id="latest-orders-body"></tbody>
+            </table>
+          </div>
+          <p class="admin-empty" id="latest-orders-empty" hidden>Chưa có đơn hàng nào.</p>
+        </section>
+      </section>
+
+      <section class="admin-panel" id="admin-panel-products" role="tabpanel" aria-labelledby="admin-tab-products" data-admin-panel="products" hidden>
+        <div class="admin-toolbar">
+          <label class="admin-search">
+            <span>Tìm sản phẩm</span>
+            <input id="product-search" type="search" placeholder="Tên, thương hiệu hoặc nhóm hương">
+          </label>
+          <div class="admin-toolbar__actions">
+            <button class="admin-secondary" id="btn-export-products" type="button">Xuất mã dữ liệu gốc</button>
+            <button class="admin-primary" type="button" data-open-product>+ Thêm nước hoa mới</button>
+          </div>
+        </div>
+        <div class="admin-card admin-card--table">
+          <div class="admin-table-wrap">
+            <table class="admin-table admin-table--products">
+              <thead><tr><th>Ảnh</th><th>Tên sản phẩm</th><th>Thương hiệu</th><th>Nhóm hương</th><th>Nồng độ / Dung tích</th><th>Giá bán</th><th>Thao tác</th></tr></thead>
+              <tbody id="products-table-body"></tbody>
+            </table>
+          </div>
+          <p class="admin-empty" id="products-empty" hidden>Không có sản phẩm phù hợp.</p>
+        </div>
+      </section>
+
+      <section class="admin-panel" id="admin-panel-orders" role="tabpanel" aria-labelledby="admin-tab-orders" data-admin-panel="orders" hidden>
+        <div class="admin-toolbar">
+          <p class="admin-toolbar__copy">Theo dõi đơn đặt hàng và cập nhật trạng thái xử lý.</p>
+          <label class="admin-filter">
+            <span>Lọc trạng thái</span>
+            <select id="order-status-filter">
+              <option value="all">Tất cả đơn hàng</option>
+              <option value="Chờ xác nhận">Chờ xác nhận</option>
+              <option value="Đang giao hàng">Đang giao hàng</option>
+              <option value="Hoàn thành">Hoàn thành</option>
+              <option value="Đã hủy">Đã hủy</option>
+            </select>
+          </label>
+        </div>
+        <div class="admin-card admin-card--table">
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Địa chỉ giao</th><th>Tổng thanh toán</th><th>Trạng thái</th><th>Chi tiết</th></tr></thead>
+              <tbody id="orders-table-body"></tbody>
+            </table>
+          </div>
+          <p class="admin-empty" id="orders-empty" hidden>Chưa có đơn hàng phù hợp.</p>
+        </div>
+      </section>
+
+      <section class="admin-panel" id="admin-panel-members" role="tabpanel" aria-labelledby="admin-tab-members" data-admin-panel="members" hidden>
+        <div class="admin-toolbar">
+          <p class="admin-toolbar__copy">Thành viên và số dư điểm thưởng hiện tại.</p>
+          <label class="admin-search">
+            <span>Tìm thành viên</span>
+            <input id="member-search" type="search" placeholder="Tên hoặc email">
+          </label>
+        </div>
+        <div class="admin-card admin-card--table">
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Họ tên</th><th>Email</th><th>Vai trò</th><th>Hạng thành viên</th><th>Điểm hiện tại</th><th>Thao tác</th></tr></thead>
+              <tbody id="members-table-body"></tbody>
+            </table>
+          </div>
+          <p class="admin-empty" id="members-empty" hidden>Không có thành viên phù hợp.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="admin-modal" id="product-modal" aria-hidden="true">
+    <button class="admin-modal__backdrop" type="button" aria-label="Đóng cửa sổ" data-close-modal></button>
+    <section class="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="product-modal-title" tabindex="-1">
+      <button class="admin-dialog__close" type="button" aria-label="Đóng" data-close-modal>×</button>
+      <span class="section-kicker">SILLAGE · CATALOGUE</span>
+      <h2 id="product-modal-title">Thêm nước hoa mới</h2>
+      <p class="admin-dialog__intro">Thông tin được lưu và đồng bộ với danh mục trang chủ.</p>
+      <form class="admin-form" id="product-form" novalidate>
+        <input id="product-id" type="hidden">
+        <label>Tên sản phẩm<input id="product-name" type="text" maxlength="100" required></label>
+        <label>Thương hiệu<input id="product-brand" type="text" maxlength="80" required></label>
+        <label>Nhóm hương
+          <select id="product-category" required>
+            <option value="floral">Hương hoa</option>
+            <option value="woody">Hương gỗ</option>
+            <option value="fresh">Tươi mát</option>
+            <option value="oriental">Phương Đông</option>
+            <option value="unisex">Unisex</option>
+            <option value="small">Dung tích nhỏ</option>
+          </select>
+        </label>
+        <label>Nồng độ<input id="product-concentration" type="text" maxlength="50" placeholder="Eau de Parfum" required></label>
+        <label>Dung tích<input id="product-size" type="text" maxlength="30" placeholder="100 ml" required></label>
+        <label>Giá bán (VNĐ)<input id="product-price" type="number" min="1" step="1" inputmode="numeric" required></label>
+        <label class="admin-form__full">URL ảnh <span>(để trống để dùng minh họa chai nước hoa)</span><input id="product-image" type="url" maxlength="500" placeholder="https://..."></label>
+        <p class="admin-form__message" id="product-form-message" role="status" aria-live="polite"></p>
+        <div class="admin-dialog__actions">
+          <button class="admin-secondary" type="button" data-close-modal>Hủy</button>
+          <button class="admin-primary" type="submit">Lưu sản phẩm</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="admin-modal" id="order-modal" aria-hidden="true">
+    <button class="admin-modal__backdrop" type="button" aria-label="Đóng cửa sổ" data-close-modal></button>
+    <section class="admin-dialog admin-dialog--order" role="dialog" aria-modal="true" aria-labelledby="order-modal-title" tabindex="-1">
+      <button class="admin-dialog__close" type="button" aria-label="Đóng" data-close-modal>×</button>
+      <span class="section-kicker">ORDER DETAILS</span>
+      <h2 id="order-modal-title">Chi tiết đơn hàng</h2>
+      <div id="order-detail-content"></div>
+      <form class="admin-status-form" id="order-status-form">
+        <input id="order-detail-id" type="hidden">
+        <label for="order-detail-status">Trạng thái đơn hàng</label>
+        <div>
+          <select id="order-detail-status">
+            <option value="Chờ xác nhận">Chờ xác nhận</option>
+            <option value="Đang giao hàng">Đang giao hàng</option>
+            <option value="Hoàn thành">Hoàn thành</option>
+            <option value="Đã hủy">Đã hủy</option>
+          </select>
+          <button class="admin-primary" type="submit">Cập nhật trạng thái</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="admin-modal" id="points-modal" aria-hidden="true">
+    <button class="admin-modal__backdrop" type="button" aria-label="Đóng cửa sổ" data-close-modal></button>
+    <section class="admin-dialog admin-dialog--points" role="dialog" aria-modal="true" aria-labelledby="points-modal-title" tabindex="-1">
+      <button class="admin-dialog__close" type="button" aria-label="Đóng" data-close-modal>×</button>
+      <span class="section-kicker">SILLAGE PRIVILEGE</span>
+      <h2 id="points-modal-title">Điều chỉnh điểm</h2>
+      <p class="admin-dialog__intro" id="points-member-label"></p>
+      <form class="admin-form" id="member-points-form" novalidate>
+        <input id="points-member-email" type="hidden">
+        <label>Điểm điều chỉnh<input id="points-adjustment" type="number" step="1" inputmode="numeric" placeholder="Ví dụ: 50 hoặc -20" required></label>
+        <label>Lý do<input id="points-reason" type="text" maxlength="120" placeholder="Chăm sóc khách hàng..." required></label>
+        <p class="admin-form__message" id="points-form-message" role="status" aria-live="polite"></p>
+        <div class="admin-dialog__actions">
+          <button class="admin-secondary" type="button" data-close-modal>Hủy</button>
+          <button class="admin-primary" type="submit">Cập nhật điểm</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="admin-modal" id="export-products-modal" aria-hidden="true">
+    <button class="admin-modal__backdrop" type="button" aria-label="Đóng cửa sổ" data-close-modal></button>
+    <section class="admin-dialog admin-dialog--export" role="dialog" aria-modal="true" aria-labelledby="export-products-title" aria-describedby="export-products-hint" tabindex="-1">
+      <button class="admin-dialog__close" type="button" aria-label="Đóng" data-close-modal>×</button>
+      <span class="section-kicker">SILLAGE · SOURCE DATA</span>
+      <h2 id="export-products-title">Xuất mã dữ liệu sản phẩm</h2>
+      <p class="admin-dialog__intro" id="export-products-hint">Dữ liệu mới nhất từ trình duyệt. Trong <code>js/product-store.js</code>, thay biểu thức khởi tạo bên phải dấu bằng của <code>DEFAULT_PRODUCTS</code> bằng mảng này.</p>
+      <label class="admin-export__label" for="export-products-code">Mảng sản phẩm</label>
+      <textarea class="admin-export__code" id="export-products-code" rows="16" readonly spellcheck="false"></textarea>
+      <div class="admin-dialog__actions">
+        <button class="admin-secondary" type="button" data-close-modal>Đóng</button>
+        <button class="admin-primary" id="btn-copy-products" type="button">Sao chép lại</button>
+      </div>
+    </section>
+  </div>
+  <div class="admin-toast" id="admin-toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+</body>
+</html>
