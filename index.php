@@ -13,7 +13,7 @@ $products = [
         'search' => 'Chanel Coco Mademoiselle Pháp Paris hoa cam hoa hồng patchouli floral',
         'origin' => 'PHÁP · PARIS',
         'badge' => 'ĐƯỢC YÊU THÍCH',
-        'tone' => 'tone-blush',
+        'image' => 'assets/images/COCOMADEMOISELLE121.avif',
         'bottle' => 'bottle-square bottle-clear',
         'label' => "COCO\nMADEMOISELLE",
         'label_sub' => '',
@@ -30,7 +30,7 @@ $products = [
         'search' => 'Dior Sauvage Pháp tươi mát bergamot ambroxan',
         'origin' => 'PHÁP · PARIS',
         'badge' => 'BESTSELLER',
-        'tone' => 'tone-blue',
+        'image' => 'assets/images/catalog/sauvage-edp.webp',
         'bottle' => 'bottle-round bottle-navy',
         'label' => 'SAUVAGE',
         'label_sub' => 'DIOR',
@@ -47,7 +47,7 @@ $products = [
         'search' => 'Yves Saint Laurent Libre Pháp lavender hoa cam vanilla hoa',
         'origin' => 'PHÁP · PARIS',
         'badge' => 'MỚI',
-        'tone' => 'tone-gold',
+        'image' => 'assets/images/catalog/ysl-libre.webp',
         'bottle' => 'bottle-square bottle-amber',
         'label' => 'LIBRE',
         'label_sub' => 'YSL',
@@ -64,7 +64,7 @@ $products = [
         'search' => 'Maison Margiela Replica By the Fireplace Pháp gỗ vanilla khói',
         'origin' => 'PHÁP · PARIS',
         'badge' => '',
-        'tone' => 'tone-cocoa',
+        'image' => 'assets/images/catalog/replica-by-the-fireplace.webp',
         'bottle' => 'bottle-clear bottle-label',
         'label' => 'REPLICA',
         'label_sub' => 'BY THE FIREPLACE',
@@ -81,7 +81,7 @@ $products = [
         'search' => 'Le Labo Santal 33 Hoa Kỳ New York gỗ đàn hương da thuộc',
         'origin' => 'HOA KỲ · NEW YORK',
         'badge' => '',
-        'tone' => 'tone-sage',
+        'image' => 'assets/images/catalog/santal-33.webp',
         'bottle' => 'bottle-label bottle-green',
         'label' => 'LE LABO',
         'label_sub' => 'SANTAL 33',
@@ -98,7 +98,7 @@ $products = [
         'search' => 'Tom Ford Black Orchid Hoa Kỳ New York phương Đông truffle orchid',
         'origin' => 'HOA KỲ · NEW YORK',
         'badge' => 'SIGNATURE',
-        'tone' => 'tone-plum',
+        'image' => 'assets/images/catalog/black-orchid-edp.webp',
         'bottle' => 'bottle-ribbed bottle-black',
         'label' => 'TOM FORD',
         'label_sub' => 'BLACK ORCHID',
@@ -115,7 +115,7 @@ $products = [
         'search' => 'Acqua di Gio Giorgio Armani Ý Italy tươi mát biển citrus',
         'origin' => 'Ý · MILAN',
         'badge' => '',
-        'tone' => 'tone-aqua',
+        'image' => 'assets/images/catalog/acqua-di-gio-pour-homme.webp',
         'bottle' => 'bottle-round bottle-aqua',
         'label' => "ACQUA\nDI GIÒ",
         'label_sub' => '',
@@ -132,7 +132,7 @@ $products = [
         'search' => 'Carolina Herrera Good Girl Hoa Kỳ New York jasmine tonka phương Đông',
         'origin' => 'HOA KỲ · NEW YORK',
         'badge' => '',
-        'tone' => 'tone-rose',
+        'image' => 'assets/images/catalog/good-girl.webp',
         'bottle' => 'bottle-heel',
         'label' => "GOOD\nGIRL",
         'label_sub' => '',
@@ -149,7 +149,7 @@ $products = [
         'search' => 'Versace Pour Homme EDT Ý Milan citrus bergamot hoa hương nam',
         'origin' => 'Ý · MILAN',
         'badge' => 'NAM',
-        'tone' => 'tone-aqua',
+        'image' => 'assets/images/catalog/versace-pour-homme-edt.webp',
         'bottle' => 'bottle-square bottle-clear',
         'label' => 'VERSACE',
         'label_sub' => 'POUR HOMME',
@@ -166,7 +166,7 @@ $products = [
         'search' => 'Lalique Encre Noire Homme EDT Pháp woody vetiver gỗ vetiver',
         'origin' => 'PHÁP · PARIS',
         'badge' => 'NAM',
-        'tone' => 'tone-sage',
+        'image' => 'assets/images/catalog/encre-noire.webp',
         'bottle' => 'bottle-label bottle-green',
         'label' => 'LALIQUE',
         'label_sub' => 'ENCRE NOIRE',
@@ -183,7 +183,7 @@ $products = [
         'search' => 'Jean Paul Gaultier Le Male Le Parfum Pháp Paris vanilla đinh hương phương Đông nam',
         'origin' => 'PHÁP · PARIS',
         'badge' => 'NAM',
-        'tone' => 'tone-gold',
+        'image' => 'assets/images/catalog/le-male-le-parfum.webp',
         'bottle' => 'bottle-round bottle-amber',
         'label' => 'JEAN PAUL',
         'label_sub' => 'LE MALE',
@@ -200,7 +200,7 @@ $products = [
         'search' => 'Parfums de Marly Delina EDP Pháp floral hoa hồng litchi nữ',
         'origin' => 'PHÁP · PARIS',
         'badge' => 'ĐANG THỊNH HÀNH',
-        'tone' => 'tone-rose',
+        'image' => 'assets/images/catalog/parfums-de-marly-delina.webp',
         'bottle' => 'bottle-square bottle-clear',
         'label' => 'PARFUMS',
         'label_sub' => 'DELINA',
@@ -217,7 +217,7 @@ $products = [
         'search' => 'Jo Malone Peony Blush Suede Cologne London Anh hoa mẫu đơn da lộn unisex',
         'origin' => 'ANH · LONDON',
         'badge' => 'UNISEX',
-        'tone' => 'tone-blush',
+        'image' => 'assets/images/catalog/peony-blush-suede.webp',
         'bottle' => 'bottle-square bottle-clear',
         'label' => 'JO MALONE',
         'label_sub' => 'PEONY & BLUSH',
@@ -234,7 +234,7 @@ $products = [
         'search' => 'Jean Paul Gaultier So Scandal EDP Pháp Paris hoa trà mật ong nữ',
         'origin' => 'PHÁP · PARIS',
         'badge' => 'NỮ',
-        'tone' => 'tone-plum',
+        'image' => 'assets/images/catalog/jean-paul-gaultier-so-scandal.webp',
         'bottle' => 'bottle-heel',
         'label' => 'JEAN PAUL',
         'label_sub' => 'SO SCANDAL',
@@ -251,7 +251,7 @@ $products = [
         'search' => 'Maison Martin Margiela Replica Autumn Vibes EDT unisex gỗ thu lá đỏ thông',
         'origin' => 'PHÁP · PARIS',
         'badge' => 'UNISEX',
-        'tone' => 'tone-cocoa',
+        'image' => 'assets/images/catalog/autumn-vibes.webp',
         'bottle' => 'bottle-label bottle-green',
         'label' => 'REPLICA',
         'label_sub' => 'AUTUMN VIBES',
@@ -268,7 +268,7 @@ $products = [
         'search' => 'Maison Margiela Replica Beach Walk dung tích nhỏ 30 ml mini EDT unisex biển',
         'origin' => 'PHÁP · PARIS',
         'badge' => 'DUNG TÍCH NHỎ',
-        'tone' => 'tone-aqua',
+        'image' => 'assets/images/catalog/replica-beach-walk.webp',
         'bottle' => 'bottle-clear bottle-label',
         'label' => 'REPLICA',
         'label_sub' => 'BEACH WALK · 30 ML',
@@ -290,114 +290,100 @@ $products = [
   <title>Sillage — Nước hoa &amp; câu chuyện hương thơm</title>
   <link rel="stylesheet" href="assets/css/variables.css">
   <link rel="stylesheet" href="assets/css/style.css">
-  <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous" defer></script>
+  <link rel="stylesheet" href="assets/css/product.css">
+  <script src="js/vendor/jquery-3.7.1.min.js" defer></script>
   <script src="js/account.js" defer></script>
   <script src="js/product-store.js" defer></script>
   <script src="js/main.js" defer></script>
+  <link rel="stylesheet" href="assets/css/contact.css">
+  <link rel="stylesheet" href="assets/css/home.css">
+  <script src="js/showcase.js" defer></script>
+  <script src="js/contact.js" defer></script>
 </head>
-<body>
-  <div class="announcement">FREESHIP TOÀN QUỐC CHO ĐƠN TỪ 1.500.000₫ <span>✦</span> CAM KẾT NƯỚC HOA CHÍNH HÃNG</div>
-
+<body class="storefront">
+  <div class="announcement">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 17V5h12v12H8m7-9h3l4 5v4h-2m-5 0h1M1 9h7m-7 3h4"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+    Miễn phí vận chuyển cho đơn từ 5.000.000₫
+    <span>Cam kết nước hoa chính hãng</span>
+  </div>
   <header class="site-header">
     <div class="container header-main">
-      <a class="logo" href="#home" aria-label="Sillage — Trang chủ">SILLAGE<span>®</span></a>
-      <form class="search-form" role="search" onsubmit="return false;">
-        <span class="search-icon" aria-hidden="true">⌕</span>
-        <input id="product-search" type="search" placeholder="Tìm tên nước hoa, thương hiệu, nốt hương..." aria-label="Tìm kiếm nước hoa" autocomplete="off" aria-autocomplete="list" aria-controls="search-suggestions" aria-expanded="false">
-        <kbd>⌘ K</kbd>
+      <a class="logo" href="#home" aria-label="Sillage — Trang chủ">SILLAGE</a>
+      <nav class="nav-links" id="navigation" aria-label="Điều hướng chính">
+        <a href="#home" aria-current="location">Trang chủ</a>
+        <a href="#products">Nước hoa</a>
+        <a href="#stories">Tạp chí hương</a>
+      </nav>
+      <form class="search-form" role="search">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg>
+        <input id="product-search" type="search" placeholder="Tìm nước hoa, thương hiệu" aria-label="Tìm kiếm nước hoa" autocomplete="off" aria-autocomplete="list" aria-controls="search-suggestions" aria-expanded="false">
         <div class="search-suggestions" id="search-suggestions" role="listbox" hidden></div>
       </form>
       <div class="header-actions">
-        <nav class="nav-links" aria-label="Điều hướng chính">
-          <a href="#collections">Bộ sưu tập</a>
-          <a href="#products">Nước hoa</a>
-          <a href="#stories">Tạp chí hương</a>
-        </nav>
         <div class="account-nav" data-account-nav aria-label="Tài khoản"></div>
-        <button class="cart-btn" id="cart-toggle" type="button" aria-live="polite" aria-controls="cart-drawer" aria-expanded="false">
-          <span aria-hidden="true">♧</span> Giỏ hàng <span class="cart-count" id="cart-count">0</span>
+        <button class="cart-btn" id="cart-toggle" type="button" aria-controls="cart-drawer" aria-expanded="false">
+          <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l1.3 14H3.7L5 7Zm4 2V5a3 3 0 0 1 6 0v4"/></svg>
+          <span class="visually-hidden">Giỏ hàng</span><span class="cart-count" id="cart-count" aria-live="polite">0</span>
+        </button>
+        <button type="button" class="menu-toggle" aria-label="Menu" aria-controls="navigation" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
         </button>
       </div>
     </div>
   </header>
-
   <main id="home">
-    <section class="container hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <span class="eyebrow">THE SCENT EDIT · VOL. 01</span>
-        <h1>Mùi hương<br>lưu lại <em>cảm xúc.</em></h1>
-        <p>Chạm vào thế giới nước hoa tinh tuyển từ châu Âu đến châu Mỹ. Tìm mùi hương kể câu chuyện của riêng bạn.</p>
-        <a class="btn-primary" href="#products">Khám phá bộ sưu tập <span aria-hidden="true">↗</span></a>
-        <div class="hero-note"><span class="note-line"></span> Hương thơm có thể đưa ta trở về một nơi chốn.</div>
+    <h1 class="visually-hidden">Nước hoa Sillage</h1>
+    <section class="showcase" aria-label="Hương thơm được tuyển chọn" aria-roledescription="Trình chiếu">
+      <div class="showcase-slides" aria-live="off">
+        <article class="campaign is-active" data-perfume="Delina" aria-label="1 trên 3">
+          <img width="2098" height="749" fetchpriority="high" src="assets/images/banners/delina.webp" alt="Chai Delina màu hồng giữa những đóa hoa mẫu đơn" draggable="false">
+          <div class="campaign-copy">
+            <p class="campaign-brand">Parfums de Marly</p>
+            <h2>Delina</h2>
+            <p class="campaign-notes">Hương hoa hồng mềm mại quyện cùng vị ngọt thanh của quả vải.</p>
+            <a href="#products">Khám phá ngay <svg width="22" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h19m-7-7 7 7-7 7"/></svg></a>
+          </div>
+        </article>
+        <article class="campaign" data-perfume="Sauvage Eau de Parfum" aria-label="2 trên 3" aria-hidden="true" inert>
+          <img width="2098" height="749" fetchpriority="low" src="assets/images/banners/sauvage.webp" alt="Chai Sauvage trên đá bên mặt nước lúc chạng vạng" draggable="false">
+          <div class="campaign-copy">
+            <p class="campaign-brand">Dior</p>
+            <h2>Sauvage</h2>
+            <p class="campaign-notes">Cam bergamot mở đầu tươi mát, để lại dư hương ambroxan ấm và sâu.</p>
+            <a href="#products">Khám phá ngay <svg width="22" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h19m-7-7 7 7-7 7"/></svg></a>
+          </div>
+        </article>
+        <article class="campaign" data-perfume="Libre Eau de Parfum" aria-label="3 trên 3" aria-hidden="true" inert>
+          <img width="2098" height="749" fetchpriority="low" src="assets/images/banners/libre.webp" alt="Chai Libre bên những nhành oải hương và hoa cam trong nắng" draggable="false">
+          <div class="campaign-copy">
+            <p class="campaign-brand">Yves Saint Laurent</p>
+            <h2>Libre</h2>
+            <p class="campaign-notes">Oải hương và hoa cam trắng trên nền vani dịu ấm.</p>
+            <a href="#products">Khám phá ngay <svg width="22" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h19m-7-7 7 7-7 7"/></svg></a>
+          </div>
+        </article>
       </div>
-      <div class="hero-art" aria-label="Minh họa chai nước hoa hổ phách trên nền ánh nắng" role="img">
-        <div class="hero-orbit orbit-one"></div>
-        <div class="hero-orbit orbit-two"></div>
-        <span class="hero-stamp">EAU<br>DE<br>PARFUM</span>
-        <div class="hero-bottle">
-          <span class="hero-cap"></span>
-          <span class="hero-label"><small>MAISON</small><strong>SILLAGE</strong><small>PARIS · NEW YORK</small></span>
+      <div class="slide-controls">
+        <div class="slide-picker">
+          <button type="button" aria-label="Xem Delina" aria-current="true"></button>
+          <button type="button" aria-label="Xem Sauvage"></button>
+          <button type="button" aria-label="Xem Libre"></button>
+          <button type="button" class="playback" aria-label="Tạm dừng trình chiếu">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path class="pause-mark" d="M5 4h3v12H5zm7 0h3v12h-3z"/><path class="play-mark" d="M5 3l12 7-12 7z"/></svg>
+          </button>
         </div>
-        <span class="hero-art-caption">01 / THE GOLDEN HOUR</span>
+        <div class="slide-arrows">
+          <button type="button" aria-label="Ảnh trước" data-direction="-1"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg></button>
+          <button type="button" aria-label="Ảnh sau" data-direction="1"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+        </div>
       </div>
-      <div class="hero-index">01 — 04</div>
+      <span class="visually-hidden" role="status"></span>
     </section>
 
-    <div class="container shop-content">
-      <section class="category-section" id="collections" aria-labelledby="collections-title">
-        <div class="section-heading">
-          <div><span class="section-kicker">Tìm theo cá tính</span><h2 id="collections-title">Một mùi hương, một dấu ấn.</h2></div>
-          <p class="section-intro">Từ dịu dàng trong trẻo đến nồng nàn bí ẩn — chọn nốt hương bạn muốn mang theo hôm nay.</p>
-        </div>
-        <div class="category-grid">
-          <button class="category-card" type="button" data-category-link="floral"><span class="category-number">01</span><span class="category-copy"><strong>Hương hoa</strong><small>Mềm mại · lãng mạn</small></span><span class="category-arrow">↗</span></button>
-          <button class="category-card" type="button" data-category-link="woody"><span class="category-number">02</span><span class="category-copy"><strong>Hương gỗ</strong><small>Ấm áp · sâu lắng</small></span><span class="category-arrow">↗</span></button>
-          <button class="category-card" type="button" data-category-link="fresh"><span class="category-number">03</span><span class="category-copy"><strong>Hương tươi mát</strong><small>Thanh sạch · phóng khoáng</small></span><span class="category-arrow">↗</span></button>
-          <button class="category-card" type="button" data-category-link="oriental"><span class="category-number">04</span><span class="category-copy"><strong>Hương phương Đông</strong><small>Gợi cảm · cuốn hút</small></span><span class="category-arrow">↗</span></button>
-          <button class="category-card" type="button" data-category-link="unisex"><span class="category-number">05</span><span class="category-copy"><strong>Unisex</strong><small>Không giới tính · đa dạng</small></span><span class="category-arrow">↗</span></button>
-          <button class="category-card" type="button" data-category-link="small"><span class="category-number">06</span><span class="category-copy"><strong>Dung tích nhỏ</strong><small>10–30 ml · dễ mang theo</small></span><span class="category-arrow">↗</span></button>
-        </div>
-      </section>
-
-      <section class="stories-section" id="stories" aria-labelledby="stories-title">
-        <div class="section-heading stories-heading">
-          <div><span class="section-kicker">Scent journal · Những miền hương</span><h2 id="stories-title">Đi qua những câu chuyện.</h2></div>
-          <a class="text-link" href="#stories-grid">Đọc tạp chí <span aria-hidden="true">↗</span></a>
-        </div>
-        <div class="stories-grid" id="stories-grid">
-          <article class="story-card story-paris">
-            <div class="story-art"><span class="story-number">01 / FRANCE</span><span class="story-monogram">N°5</span><span class="story-art-label">GRASSE · PARIS</span></div>
-            <div class="story-copy">
-              <span class="story-region">PARIS, PHÁP · FLORAL ALDEHYDE</span>
-              <h3>Chanel N°5 — một ý niệm về sự thanh lịch</h3>
-              <p>Không chỉ là mùi hương, N°5 gợi nhớ về nét thanh lịch vượt thời gian của Paris. Hương hoa trắng và aldehyde tạo nên cảm giác vừa cổ điển vừa khác biệt — như một chiếc váy đen nhỏ không bao giờ lỗi mốt.</p>
-              <button class="story-link" type="button" data-story-search="Pháp">Khám phá hương Pháp <span aria-hidden="true">→</span></button>
-            </div>
-          </article>
-          <article class="story-card story-newyork">
-            <div class="story-art"><span class="story-number">02 / NEW YORK</span><span class="story-monogram">S.33</span><span class="story-art-label">WEST VILLAGE · NYC</span></div>
-            <div class="story-copy">
-              <span class="story-region">NEW YORK, HOA KỲ · WOODY</span>
-              <h3>Santal 33 — một buổi chiều ở miền viễn Tây</h3>
-              <p>Lấy cảm hứng từ hình ảnh miền viễn Tây nước Mỹ, Santal 33 kết hợp sắc thái gỗ đàn hương, da thuộc và gia vị. Mùi hương khô, ấm và phóng khoáng như một chuyến đi không cần điểm đến.</p>
-              <button class="story-link" type="button" data-story-search="Hoa Kỳ">Khám phá hương Mỹ <span aria-hidden="true">→</span></button>
-            </div>
-          </article>
-          <article class="story-card story-provence">
-            <div class="story-art"><span class="story-number">03 / PROVENCE</span><span class="story-monogram">LIBRE</span><span class="story-art-label">LAVENDER · ORANGE BLOSSOM</span></div>
-            <div class="story-copy">
-              <span class="story-region">PARIS, PHÁP · FLORAL AMBER</span>
-              <h3>Libre — tự do theo cách của riêng mình</h3>
-              <p>Lavender gợi nhớ những cánh đồng miền Nam nước Pháp, hòa cùng hoa cam và vanilla ấm áp. Libre là lời mời bước ra khỏi khuôn mẫu, mang theo một nét hương vừa mạnh mẽ vừa mềm mại.</p>
-              <button class="story-link" type="button" data-story-search="Pháp">Khám phá hương Pháp <span aria-hidden="true">→</span></button>
-            </div>
-          </article>
-        </div>
-      </section>
-
+    <div class="container shop-content" id="collections">
       <section class="products-section" id="products" aria-labelledby="products-title">
         <div class="section-heading products-heading">
-          <div><span class="section-kicker">Được tuyển chọn bởi Sillage</span><h2 id="products-title">Nước hoa nổi bật</h2></div>
+          <h2 id="products-title">Nước hoa nổi bật</h2>
           <div class="filter-tabs" role="group" aria-label="Lọc sản phẩm theo nhóm hương">
             <button class="filter-btn active" type="button" data-filter="all" aria-pressed="true">Tất cả</button>
             <button class="filter-btn" type="button" data-filter="floral" aria-pressed="false">Hương hoa</button>
@@ -409,7 +395,6 @@ $products = [
           </div>
         </div>
         <p class="empty-state" id="empty-state" role="status" aria-live="polite" hidden>
-          <span class="empty-icon" aria-hidden="true">⌕</span>
           <strong>Không tìm thấy sản phẩm phù hợp</strong>
           <small>Hãy thử tên khác, thương hiệu hoặc nốt hương.</small>
         </p>
@@ -417,12 +402,11 @@ $products = [
         <div class="product-grid" id="product-grid">
           <?php foreach ($products as $product): ?>
             <article class="product-card" data-category="<?= $escape($product['category']) ?>" data-region="<?= $escape($product['region']) ?>" data-search="<?= $escape($product['search']) ?>">
-              <div class="product-thumb <?= $escape($product['tone']) ?>">
-                <span class="origin-tag"><?= $escape($product['origin']) ?></span>
+              <div class="product-thumb product-thumb--photo">
                 <?php if ($product['badge'] !== ''): ?>
                   <span class="product-badge"><?= $escape($product['badge']) ?></span>
                 <?php endif; ?>
-                <div class="product-bottle <?= $escape($product['bottle']) ?>" aria-hidden="true"><i><?= nl2br($escape($product['label'])) ?><?php if ($product['label_sub'] !== ''): ?><small><?= $escape($product['label_sub']) ?></small><?php endif; ?></i></div>
+                <img class="product-photo" src="<?= $escape($product['image']) ?>" loading="lazy" alt="<?= $escape($product['name']) ?>">
               </div>
               <div class="product-info">
                 <span class="category-label"><?= $escape($product['category_label']) ?></span>
@@ -437,7 +421,40 @@ $products = [
             </article>
           <?php endforeach; ?>
         </div>
-        <div class="region-note"><span>✳</span> Chọn theo nơi chốn <button type="button" data-region-filter="europe">Châu Âu</button><button type="button" data-region-filter="america">Châu Mỹ</button><button type="button" data-region-filter="all">Tất cả</button></div>
+        <div class="region-note">Xuất xứ <button type="button" data-region-filter="europe">Châu Âu</button><button type="button" data-region-filter="america">Châu Mỹ</button><button type="button" data-region-filter="all">Tất cả</button></div>
+      </section>
+
+      <section class="stories-section" id="stories" aria-labelledby="stories-title">
+        <div class="section-heading"><h2 id="stories-title">Tạp chí hương</h2></div>
+        <div class="stories-grid" id="stories-grid">
+          <article class="story-card story-paris">
+            <img class="story-art" src="assets/images/paris.webp" alt="Paris và tháp Eiffel" loading="lazy">
+            <div class="story-copy">
+              <span class="story-region">PARIS, PHÁP · FLORAL ALDEHYDE</span>
+              <h3>Chanel N°5 — một ý niệm về sự thanh lịch</h3>
+              <p>Không chỉ là mùi hương, N°5 gợi nhớ về nét thanh lịch vượt thời gian của Paris. Hương hoa trắng và aldehyde tạo nên cảm giác vừa cổ điển vừa khác biệt — như một chiếc váy đen nhỏ không bao giờ lỗi mốt.</p>
+              <button class="story-link" type="button" data-story-search="Pháp">Khám phá hương Pháp <span aria-hidden="true">→</span></button>
+            </div>
+          </article>
+          <article class="story-card story-newyork">
+            <img class="story-art" src="assets/images/newyork.webp" alt="Thành phố New York" loading="lazy">
+            <div class="story-copy">
+              <span class="story-region">NEW YORK, HOA KỲ · WOODY</span>
+              <h3>Santal 33 — một buổi chiều ở miền viễn Tây</h3>
+              <p>Lấy cảm hứng từ hình ảnh miền viễn Tây nước Mỹ, Santal 33 kết hợp sắc thái gỗ đàn hương, da thuộc và gia vị. Mùi hương khô, ấm và phóng khoáng như một chuyến đi không cần điểm đến.</p>
+              <button class="story-link" type="button" data-story-search="Hoa Kỳ">Khám phá hương Mỹ <span aria-hidden="true">→</span></button>
+            </div>
+          </article>
+          <article class="story-card story-provence">
+            <img class="story-art" src="assets/images/provence.webp" alt="Cánh đồng oải hương" loading="lazy">
+            <div class="story-copy">
+              <span class="story-region">PARIS, PHÁP · FLORAL AMBER</span>
+              <h3>Libre — tự do theo cách của riêng mình</h3>
+              <p>Lavender gợi nhớ những cánh đồng miền Nam nước Pháp, hòa cùng hoa cam và vanilla ấm áp. Libre là lời mời bước ra khỏi khuôn mẫu, mang theo một nét hương vừa mạnh mẽ vừa mềm mại.</p>
+              <button class="story-link" type="button" data-story-search="Pháp">Khám phá hương Pháp <span aria-hidden="true">→</span></button>
+            </div>
+          </article>
+        </div>
       </section>
     </div>
   </main>

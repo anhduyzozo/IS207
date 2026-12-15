@@ -11,19 +11,15 @@ document.addEventListener('DOMContentLoaded', () => {
     card.dataset.productId = product.id;
     card.dataset.category = product.category;
     card.dataset.region = product.region;
-    card.dataset.search = `${product.search} ${product.name} ${product.brand} ${product.concentration} ${product.size}`;
+    card.dataset.search = `${product.categoryLabel} ${product.search} ${product.name} ${product.brand} ${product.concentration} ${product.size}`;
 
     const thumb = document.createElement('div');
     thumb.className = `product-thumb ${product.tone}${product.image ? ' product-thumb--photo' : ''}`;
-    const origin = document.createElement('span');
-    origin.className = 'origin-tag';
-    origin.textContent = product.origin;
-    thumb.append(origin);
-
     if (product.badge) {
       const badge = document.createElement('span');
       badge.className = 'product-badge';
-      badge.textContent = product.badge;
+      const badges = { 'BESTSELLER': 'Bán chạy', 'ĐƯỢC YÊU THÍCH': 'Yêu thích', 'MỚI': 'Mới', 'ĐANG THỊNH HÀNH': 'Thịnh hành', 'SIGNATURE': 'Đặc trưng' };
+      badge.textContent = badges[product.badge] || product.badge.toLocaleLowerCase('vi');
       thumb.append(badge);
     }
 
@@ -33,6 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
       image.src = product.image;
       image.alt = product.name;
       image.loading = 'lazy';
+      image.decoding = 'async';
       thumb.append(image);
     } else {
       const bottle = document.createElement('div');
@@ -53,13 +50,12 @@ document.addEventListener('DOMContentLoaded', () => {
     info.className = 'product-info';
     const category = document.createElement('span');
     category.className = 'category-label';
-    category.textContent = product.categoryLabel;
+    category.textContent = product.concentration.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()).replace(' De ', ' de ') + ' · ' + product.size.toLowerCase();
     const name = document.createElement('h3');
-    name.textContent = product.name;
     const brand = document.createElement('p');
     brand.className = 'product-brand';
-    brand.textContent = product.size ? `${product.brand} · ${product.size}` : product.brand;
-    info.append(category, name, brand);
+    brand.textContent = product.brand;
+    info.append(brand, name, category);
 
     if (product.rating > 0) {
       const rating = document.createElement('div');
@@ -85,12 +81,28 @@ document.addEventListener('DOMContentLoaded', () => {
     addButton.textContent = 'Thêm vào giỏ';
     bottom.append(price, addButton);
     info.append(bottom);
-    card.append(thumb, info);
+    const detailUrl = `product.html?id=${encodeURIComponent(product.id)}`;
+    const imageLink = document.createElement('a');
+    imageLink.href = detailUrl;
+    imageLink.className = 'product-image-link';
+    imageLink.setAttribute('aria-label', `Xem ${product.name}`);
+    imageLink.append(thumb);
+    const titleLink = document.createElement('a');
+    titleLink.href = detailUrl;
+    titleLink.textContent = product.name;
+    name.replaceChildren(titleLink);
+    card.append(imageLink, info);
     return card;
   }
 
+  const productsById = new Map();
   function renderProductCards(products) {
+    products.forEach(product => productsById.set(product.id, product));
     productGrid.replaceChildren(...products.map(makeProductCard));
+    document.querySelectorAll('[data-perfume]').forEach(slide => {
+      const item = products.find(product => product.name === slide.dataset.perfume);
+      if (item) slide.querySelector('a').href = `product.html?id=${encodeURIComponent(item.id)}`;
+    });
   }
 
   try {
@@ -139,7 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const noProducts = cards.length === 0;
-    const shouldShowEmptyState = visibleCount === 0 && (search.value.trim().length > 0 || noProducts);
+    const shouldShowEmptyState = visibleCount === 0;
     emptyState.hidden = !shouldShowEmptyState;
 
     if (shouldShowEmptyState) {
@@ -292,13 +304,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   document.querySelectorAll('.filter-btn').forEach((button) => {
-    button.addEventListener('click', () => setCategory(button.dataset.filter));
-  });
-
-  document.querySelectorAll('[data-category-link]').forEach((button) => {
     button.addEventListener('click', () => {
-      setCategory(button.dataset.categoryLink);
-      document.querySelector('#products').scrollIntoView({ behavior: 'smooth' });
+      activeRegion = 'all';
+      search.value = '';
+      closeSuggestions();
+      setCategory(button.dataset.filter);
     });
   });
 
@@ -455,7 +465,7 @@ document.addEventListener('DOMContentLoaded', () => {
           concentration: typeof item.concentration === 'string' ? item.concentration : '',
           price: Number.isSafeInteger(item.price) && item.price >= 0 ? item.price : 0,
           quantity: Number.isSafeInteger(item.quantity) && item.quantity > 0 ? item.quantity : 1,
-          image: safeImageSource(item.image),
+          image: safeImageSource(item.image) || productsById.get(item.id)?.image || '',
           visual: {
             tone: typeof item.visual?.tone === 'string' && /^tone-[a-z0-9-]+$/.test(item.visual.tone) ? item.visual.tone : 'tone-cocoa',
             bottleClasses: Array.isArray(item.visual?.bottleClasses)
@@ -507,6 +517,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function getProductFromCard(card) {
+    const product = productsById.get(card.dataset.productId);
+    if (product) {
+      const {id, name, brand, size, concentration, price, image, tone, bottleClasses, label, labelSub} = product;
+      return {id, name, brand, size, concentration, price, image, visual: {tone, bottleClasses, label, labelSub}};
+    }
     const name = getCardName(card);
     const brandParts = getCardBrand(card).split('·').map((part) => part.trim()).filter(Boolean);
     const categoryParts = (card.querySelector('.category-label')?.textContent || '')

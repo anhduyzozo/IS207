@@ -37,6 +37,25 @@
     ['Replica Beach Walk 30 ml','MAISON MARGIELA','small','UNISEX · MINI EAU DE TOILETTE','30 ML',1650000,'tone-aqua','bottle-clear bottle-label','REPLICA','BEACH WALK · 30 ML','PHÁP · PARIS','DUNG TÍCH NHỎ','europe','Maison Margiela Replica Beach Walk dung tích nhỏ 30 ml mini EDT unisex biển',4.8,14]
   ];
 
+  const CATALOG_IMAGES = new Map([
+    ['Coco Mademoiselle', 'COCOMADEMOISELLE121.avif'],
+    ['Sauvage Eau de Parfum', 'catalog/sauvage-edp.webp'],
+    ['Libre Eau de Parfum', 'catalog/ysl-libre.webp'],
+    ['By the Fireplace', 'catalog/replica-by-the-fireplace.webp'],
+    ['Santal 33', 'catalog/santal-33.webp'],
+    ['Black Orchid', 'catalog/black-orchid-edp.webp'],
+    ['Acqua di Giò', 'catalog/acqua-di-gio-pour-homme.webp'],
+    ['Good Girl', 'catalog/good-girl.webp'],
+    ['Versace Pour Homme', 'catalog/versace-pour-homme-edt.webp'],
+    ['Encre Noire', 'catalog/encre-noire.webp'],
+    ['Le Male Le Parfum', 'catalog/le-male-le-parfum.webp'],
+    ['Delina', 'catalog/parfums-de-marly-delina.webp'],
+    ['Peony & Blush Suede', 'catalog/peony-blush-suede.webp'],
+    ['So Scandal', 'catalog/jean-paul-gaultier-so-scandal.webp'],
+    ['Replica Autumn Vibes', 'catalog/autumn-vibes.webp'],
+    ['Replica Beach Walk 30 ml', 'catalog/replica-beach-walk.webp'],
+  ]);
+
   function normalize(value) {
     return String(value || '')
       .normalize('NFD')
@@ -89,7 +108,7 @@
       concentration: typeof input.concentration === 'string' ? input.concentration.trim() : '',
       size: typeof input.size === 'string' ? input.size.trim() : '',
       price: Number(input.price),
-      image: safeImageSource(input.image),
+      image: '',
       tone: typeof input.tone === 'string' && /^tone-[a-z0-9-]+$/.test(input.tone) ? input.tone : 'tone-cocoa',
       bottleClasses: Array.isArray(input.bottleClasses)
         ? input.bottleClasses.filter((className) => typeof className === 'string' && /^bottle-[a-z0-9-]+$/.test(className))
@@ -114,6 +133,10 @@
       throw new TypeError('Giá bán phải là số nguyên dương theo VNĐ.');
     }
     if (!product.categoryLabel) product.categoryLabel = makeCategoryLabel(product.category, product.concentration);
+    // Resolve images at read time as older saved catalogs have empty image fields.
+    const file = CATALOG_IMAGES.get(product.name);
+    const catalogImage = file ? 'assets/images/' + file : '';
+    product.image = !input.image || input.image === catalogImage ? catalogImage : safeImageSource(input.image);
     if (!product.id) product.id = getId(product);
     if (!product.label) product.label = product.name;
     return product;
