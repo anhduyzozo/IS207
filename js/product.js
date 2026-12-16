@@ -45,13 +45,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const current = el('span', '', product.name); current.setAttribute('aria-current', 'page');
     crumb.append(home, el('span', '', '/'), list, el('span', '', '/'), current);
     const layout = el('section', 'detail-layout');
-    const art = el('div', 'detail-image'); art.append(visual(product));
+    const art = el('div', 'detail-image'); art.append(visual(product), SillageFavorites.button(product));
     const copy = el('div', 'detail-copy');
-    copy.append(el('p', 'detail-brand', product.brand), el('h1', '', product.name), el('p', 'detail-price', money(product.price)));
+    const topLink = SillageReviews.ratingLink(product, true);
+    copy.append(el('p', 'detail-brand', product.brand), el('h1', '', product.name), topLink, el('p', 'detail-price', money(product.price)));
     const category = store.CATEGORY_LABELS[product.category];
-    copy.append(el('p', 'detail-description', `${product.name} của ${product.brand}, phiên bản ${product.concentration} với dung tích ${product.size}. Khám phá lựa chọn thuộc nhóm ${category.toLocaleLowerCase('vi')} trong bộ sưu tập Sillage.`));
     const specs = el('dl', 'detail-specs');
-    for (const [label, value] of [['Thương hiệu', product.brand], ['Nhóm sản phẩm', category], ['Nồng độ', product.concentration], ['Dung tích', product.size], ['Xuất xứ', product.origin]]) {
+    for (const [label, value] of [['Nốt hương', product.notes], ['Dành cho', product.audience], ['Nhóm sản phẩm', category], ['Nồng độ', product.concentration], ['Dung tích', product.size], ['Xuất xứ', product.origin]]) {
+      if (!value) continue;
       const row = el('div'); row.append(el('dt', '', label), el('dd', '', value)); specs.append(row);
     }
     copy.append(specs);
@@ -61,7 +62,10 @@ document.addEventListener('DOMContentLoaded', () => {
     label.append(quantity);
     const button = el('button', 'btn-primary', 'Thêm vào giỏ hàng'); button.type = 'submit';
     const status = el('p', 'detail-status'); status.setAttribute('role', 'status');
-    form.append(label, button);
+    const checkout = el('button','btn-primary buy-now','Mua ngay');
+    checkout.type = 'submit';
+    checkout.title = 'Thêm sản phẩm và thanh toán giỏ hàng';
+    form.append(label, button, checkout);
     form.addEventListener('submit', event => {
       event.preventDefault();
       const count = Number(quantity.value);
@@ -72,6 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (existing) existing.quantity += count;
         else saved.items.push({ id: product.id, name: product.name, brand: product.brand, size: product.size, concentration: product.concentration, price: product.price, quantity: count, image: product.image, visual: { tone: product.tone, bottleClasses: product.bottleClasses, label: product.label, labelSub: product.labelSub } });
         localStorage.setItem('sillage_cart', JSON.stringify(saved)); updateCount();
+        if (event.submitter === checkout) location.href = 'checkout.html';
         status.textContent = `Đã thêm ${count} ${product.name} vào giỏ hàng.`;
       } catch { status.textContent = 'Chưa lưu được giỏ hàng. Vui lòng kiểm tra dữ liệu và quyền lưu trữ của trình duyệt.'; }
     });
@@ -86,7 +91,10 @@ document.addEventListener('DOMContentLoaded', () => {
       link.append(visual(item), el('h3', '', item.name), el('p', '', `${item.brand} · ${item.size}`), el('strong', '', money(item.price))); grid.append(link);
     }
     if (!ranked.length) related.replaceChildren(heading, el('p', '', 'Chưa có sản phẩm liên quan. Khám phá thêm trong danh sách nước hoa.'));
-    related.append(grid); root.replaceChildren(crumb, layout, related); updateCount();
+    const reviews = el('section');
+    related.append(grid); root.replaceChildren(crumb, layout, reviews, related); updateCount();
+    SillageReviews.mount(product, reviews, topLink);
+    window.addEventListener('pageshow', updateCount);
     window.addEventListener('storage', updateCount);
   } catch {
     root.replaceChildren(el('p', 'detail-error', 'Không tải được thông tin sản phẩm. Vui lòng quay lại trang chủ và thử lại.'));

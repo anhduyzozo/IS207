@@ -89,16 +89,56 @@
   const links = [...document.querySelectorAll('.nav-links a')];
   const menuButton = document.querySelector('.menu-toggle');
   const menu = document.getElementById('navigation');
+  const dropdown = menu.querySelector('.perfume-menu');
+  const trigger = dropdown.querySelector('a');
+  const panel = dropdown.querySelector('.perfume-options');
+  let pinned = false;
+  let closeTimer;
+  function setDropdown(open, keep = false) {
+    clearTimeout(closeTimer);
+    pinned = open && keep;
+    trigger.setAttribute('aria-expanded', String(open));
+    panel.hidden = !open;
+  }
+  dropdown.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') setDropdown(true, pinned);
+  });
+  dropdown.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse' && !pinned) closeTimer = setTimeout(() => setDropdown(false), 155);
+  });
+  trigger.addEventListener('click', event => {
+    event.preventDefault();
+    setDropdown(!pinned, true);
+  });
+  trigger.addEventListener('keydown', event => {
+    if (event.key === 'ArrowDown' || event.key === ' ') {
+      event.preventDefault();
+      setDropdown(true, true);
+      panel.querySelector('button').focus();
+    }
+  });
+  dropdown.addEventListener('focusout', event => {
+    if (event.relatedTarget && !dropdown.contains(event.relatedTarget)) setDropdown(false);
+  });
   function setMenu(open) {
+    if (!open) setDropdown(false);
     menuButton.setAttribute('aria-expanded', String(open));
     menu.classList.toggle('is-open', open);
   }
   menuButton.addEventListener('click', () => setMenu(!menu.classList.contains('is-open')));
   document.addEventListener('click', event => {
-    if (!menuButton.contains(event.target)) setMenu(false);
+    if (menuButton.contains(event.target)) return;
+    if (!dropdown.contains(event.target) || event.target.closest('[data-pick]')) setMenu(false);
+  });
+  document.addEventListener('focusin', event => {
+    if (!menu.contains(event.target) && !menuButton.contains(event.target)) setMenu(false);
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && menu.classList.contains('is-open')) {
+    if (event.key !== 'Escape') return;
+    if (!panel.hidden) {
+      setDropdown(false);
+      trigger.focus();
+    } else if (menu.classList.contains('is-open')) {
       setMenu(false);
       menuButton.focus();
     }

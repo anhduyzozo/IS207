@@ -23,4 +23,3 @@ Dior SAUVAGE EAU DE PARFUM navy bottle and black ribbed cap from the reference. 
 Ảnh tham chiếu `LibreEaudeParfum.webp`
 
 Yves Saint Laurent LIBRE classic Eau de Parfum in square glass bottle with warm golden liquid, gold metal monogram and black geometric asymmetric cap from reference. A few sprigs of real lavender, a couple of fresh star-shaped white orange blossoms and stems on a honey-gold travertine ledge, opulent geometry, intimate French Riviera light. Golden hour light rakes from top right, an amber sunbeam through glass throws gorgeous refractive caustics and hard shadows from orange tree leaves on sunlit golden limestone in background. Deep umber shadows on left.
-

@@ -1,5 +1,7 @@
 <?php
-require_once __DIR__ . '/connect.php';
+if (PHP_SAPI !== 'cli-server') {
+    require_once __DIR__ . '/connect.php';
+}
 
 $escape = static function (string $value): string {
     return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
@@ -294,11 +296,14 @@ $products = [
   <script src="js/vendor/jquery-3.7.1.min.js" defer></script>
   <script src="js/account.js" defer></script>
   <script src="js/product-store.js" defer></script>
+  <script src="js/reviews.js" defer></script>
+  <script src="js/favorites.js" defer></script>
   <script src="js/main.js" defer></script>
   <link rel="stylesheet" href="assets/css/contact.css">
   <link rel="stylesheet" href="assets/css/home.css">
   <script src="js/showcase.js" defer></script>
   <script src="js/contact.js" defer></script>
+  <link rel="stylesheet" href="assets/css/shop.css">
 </head>
 <body class="storefront">
   <div class="announcement">
@@ -311,7 +316,27 @@ $products = [
       <a class="logo" href="#home" aria-label="Sillage — Trang chủ">SILLAGE</a>
       <nav class="nav-links" id="navigation" aria-label="Điều hướng chính">
         <a href="#home" aria-current="location">Trang chủ</a>
-        <a href="#products">Nước hoa</a>
+        <div class="perfume-menu">
+          <a href="#products" aria-expanded="false" aria-controls="perfume-options">Nước hoa<svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1.5 5 5 5-5"/></svg></a>
+          <div class="perfume-options" id="perfume-options" hidden>
+            <div>
+              <strong>Khám phá</strong>
+              <button data-pick="all">Tất cả nước hoa</button>
+              <button data-pick="Nam">Nước hoa nam</button>
+              <button data-pick="Nữ">Nước hoa nữ</button>
+              <button data-pick="unisex">Unisex</button>
+              <button data-pick="small">Dung tích nhỏ</button>
+            </div>
+            <div>
+              <strong>Nhóm hương</strong>
+              <button data-pick="floral">Hương hoa</button>
+              <button data-pick="woody">Hương gỗ</button>
+              <button data-pick="fresh">Tươi mát</button>
+              <button data-pick="oriental">Phương Đông</button>
+            </div>
+            <div class="perfume-links"><button data-pick="new">Mới về</button><button data-pick="saved">Đã yêu thích</button></div>
+          </div>
+        </div>
         <a href="#stories">Tạp chí hương</a>
       </nav>
       <form class="search-form" role="search">
@@ -394,6 +419,26 @@ $products = [
             <button class="filter-btn" type="button" data-filter="small" aria-pressed="false">Dung tích nhỏ</button>
           </div>
         </div>
+        <div class="shop-tools" role="group" aria-label="Bộ lọc sản phẩm">
+          <select id="audience" aria-label="Đối tượng">
+            <option value="">Đối tượng</option><option>Nam</option><option>Nữ</option><option>Unisex</option>
+          </select>
+          <select id="brand" aria-label="Thương hiệu"><option value="">Thương hiệu</option></select>
+          <select id="budget" aria-label="Khoảng giá">
+            <option value="">Khoảng giá</option><option value="low">Dưới 2 triệu</option>
+            <option value="mid">2 đến dưới 4 triệu</option><option value="high">Từ 4 triệu</option>
+          </select>
+          <button id="saved-only" type="button" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.4 12.5C-1.9 6.7 5.6-.5 11 5l1 1 1-1c5.4-5.5 12.9 1.7 7.6 7.5Z"/></svg>Yêu thích <span>0</span></button>
+          <div class="result-tools">
+            <output id="product-count" aria-live="polite"></output>
+            <button type="button" id="clear-filters" hidden>Xóa lọc</button>
+            <select id="order-by" aria-label="Sắp xếp">
+              <option value="">Đề xuất</option><option value="new">Mới về</option>
+              <option value="asc">Giá tăng dần</option><option value="desc">Giá giảm dần</option>
+              <option value="rated">Đánh giá cao</option>
+            </select>
+          </div>
+        </div>
         <p class="empty-state" id="empty-state" role="status" aria-live="polite" hidden>
           <strong>Không tìm thấy sản phẩm phù hợp</strong>
           <small>Hãy thử tên khác, thương hiệu hoặc nốt hương.</small>
@@ -412,7 +457,7 @@ $products = [
                 <span class="category-label"><?= $escape($product['category_label']) ?></span>
                 <h3><?= $escape($product['name']) ?></h3>
                 <p class="product-brand"><?= $escape($product['brand']) ?></p>
-                <div class="rating" aria-label="Đánh giá <?= $escape($product['rating']) ?> trên 5">★★★★★ <span><?= $escape($product['rating']) ?> (<?= $escape($product['reviews']) ?>)</span></div>
+                <div class="rating" aria-label="Đánh giá <?= $escape($product['rating']) ?> trên 5">★★★★★ <span><?= $escape($product['rating']) ?> (<?= $escape($product['reviews']) ?>)</span> <small class="demo-label">Mẫu</small></div>
                 <div class="product-bottom">
                   <span class="price"><?= $escape($product['price']) ?></span>
                   <button class="btn-add-cart" type="button" data-name="<?= $escape($product['name']) ?>">Thêm vào giỏ</button>
@@ -421,6 +466,7 @@ $products = [
             </article>
           <?php endforeach; ?>
         </div>
+        <button type="button" id="more-products" hidden>Xem thêm nước hoa</button>
         <div class="region-note">Xuất xứ <button type="button" data-region-filter="europe">Châu Âu</button><button type="button" data-region-filter="america">Châu Mỹ</button><button type="button" data-region-filter="all">Tất cả</button></div>
       </section>
 

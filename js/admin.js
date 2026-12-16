@@ -374,6 +374,8 @@ $(function () {
     $('#product-category').val(existing?.category || 'floral');
     $('#product-concentration').val(existing?.concentration || 'Eau de Parfum');
     $('#product-size').val(existing?.size || '100 ml');
+    $('#product-audience').val(existing?.audience || 'Unisex');
+    $('#product-notes').val(existing?.notes || '');
     $('#product-price').val(existing?.price || '');
     $('#product-image').val(existing?.image || '');
     $('#product-modal-title').text(existing ? 'Chỉnh sửa nước hoa' : 'Thêm nước hoa mới');
@@ -408,6 +410,8 @@ $(function () {
       brand,
       category,
       categoryLabel,
+      audience: $('#product-audience').val(),
+      notes: $('#product-notes').val().trim(),
       concentration,
       size,
       price,

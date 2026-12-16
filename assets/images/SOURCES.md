@@ -18,6 +18,25 @@ Coco Mademoiselle dùng ảnh có sẵn trong dự án.
 - [autumn-vibes](https://xxivstore.com/san-pham/autumn-vibes/)
 - [replica-beach-walk](https://xxivstore.com/san-pham/replia-beach-walk/)
 
+## Bộ sưu tập bổ sung
+
+- [Terre d’Hermès](https://xxivstore.com/san-pham/nuoc-hoa-terre-dhermes/)
+- [La Vie Est Belle](https://xxivstore.com/san-pham/la-vie-est-belle/)
+- [Wood Sage & Sea Salt](https://xxivstore.com/san-pham/wood-sage-sea-salt/)
+- [Black Opium](https://xxivstore.com/san-pham/black-opium-edp/)
+- [Eros](https://xxivstore.com/san-pham/nuoc-hoa-versace-eros/)
+- [Miss Dior Blooming Bouquet](https://xxivstore.com/san-pham/miss-dior-blooming-bouquet-edt/)
+- [Gypsy Water](https://xxivstore.com/san-pham/gypsy-water/)
+- [Lost Cherry](https://xxivstore.com/san-pham/nuoc-hoa-tom-ford-lost-cherry/)
+- [Daisy](https://xxivstore.com/san-pham/daisy-edt/)
+- [Replica Sailing Day](https://xxivstore.com/san-pham/replica-sailing-day/)
+- [Toy Boy](https://xxivstore.com/san-pham/moschino-toy-boy/)
+- [English Pear & Freesia](https://xxivstore.com/san-pham/english-pear-freesia/)
+- [Bal d’Afrique](https://xxivstore.com/san-pham/byredo-bal-dafrique/)
+- [Bright Crystal](https://xxivstore.com/san-pham/bright-crystal-edt/)
+- [Light Blue Pour Femme](https://xxivstore.com/san-pham/light-blue-pour-femme/)
+- [Dylan Blue Pour Homme](https://xxivstore.com/san-pham/dylan-blue-edt/)
+
 # Tạp chí
 
 - [paris](https://images.unsplash.com/photo-1502602898657-3e91760cbb34)

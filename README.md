@@ -44,6 +44,21 @@ IS207_DoAn_Sillage/
 
 ## 3. Hướng dẫn cài đặt và chạy dự án
 
+### Xem nhanh danh mục và dùng chung bình luận trên máy
+
+Trong thư mục chứa `index.html`, dùng PHP 8.2 có `pdo_sqlite` và `mbstring`. Nếu đã cài XAMPP trên Windows, chạy lệnh sau trong PowerShell.
+
+```powershell
+& 'C:\xampp\php\php.exe' -S 127.0.0.1:8072 -t .
+```
+
+Mở [Sillage trên máy này](http://127.0.0.1:8072/index.html). Máy chủ PHP tích hợp chạy được khi MySQL đang tắt. Trên Apache, `index.php` vẫn sử dụng cấu hình MySQL của nhóm.
+
+- Danh mục mặc định có 32 chai. Giá là dữ liệu minh họa. [Nguồn ảnh sản phẩm](assets/images/SOURCES.md) được liệt kê theo từng chai.
+- PHP lưu bình luận, điểm sao trong `sillage-reviews.sqlite` ở thư mục cha của thư mục web công khai. Có thể đặt biến môi trường `SILLAGE_REVIEWS_DB` trỏ tới tệp khác ngoài thư mục web mà PHP có quyền ghi. Chạy trên máy chủ tĩnh chỉ lưu bình luận tại trình duyệt đang dùng.
+- Mỗi hồ sơ trình duyệt có khóa riêng cho khách và từng tài khoản cục bộ. Giữ khóa để sửa, xóa bài và đổi điểm đã chấm. Xóa dữ liệu trình duyệt sẽ mất quyền sửa. Có thể gửi nhiều bình luận, mỗi khóa chỉ có một điểm cho mỗi sản phẩm. Các bài gắn nhãn **Mẫu** không ảnh hưởng đến điểm của người dùng.
+- Tài khoản, giỏ hàng, yêu thích, quản trị sản phẩm và đơn hàng dùng dữ liệu trình duyệt cho đồ án. Chỉ dùng thông tin thử nghiệm. Trước khi bán hàng thật, cần triển khai xác thực và quản lý đơn hàng trên máy chủ, kiểm duyệt nội dung và cấu hình đúng các liên kết của cửa hàng trong `js/contact.js`.
+
 ### Cách 1: Chạy trên môi trường máy chủ cục bộ XAMPP (Đầy đủ PHP & MySQL)
 1. Cài đặt **XAMPP** và khởi động hai dịch vụ **Apache** và **MySQL** trong XAMPP Control Panel.
 2. Sao chép toàn bộ thư mục `source/` vào đường dẫn `C:\xampp\htdocs\IS207_WebBanNuocHoa`.

@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/account.css">
   <link rel="stylesheet" href="assets/css/admin.css">
-  <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous" defer></script>
+  <script src="js/vendor/jquery-3.7.1.min.js" defer></script>
   <script src="js/account.js" defer></script>
   <script src="js/product-store.js" defer></script>
   <script src="js/admin.js" defer></script>
@@ -194,8 +194,10 @@
         </label>
         <label>Nồng độ<input id="product-concentration" type="text" maxlength="50" placeholder="Eau de Parfum" required></label>
         <label>Dung tích<input id="product-size" type="text" maxlength="30" placeholder="100 ml" required></label>
+        <label>Dành cho<select id="product-audience" required><option>Nam</option><option>Nữ</option><option>Unisex</option></select></label>
+        <label>Nốt hương<input id="product-notes" type="text" maxlength="160" placeholder="Cam, gỗ đàn hương và vani"></label>
         <label>Giá bán (VNĐ)<input id="product-price" type="number" min="1" step="1" inputmode="numeric" required></label>
-        <label class="admin-form__full">URL ảnh <span>(để trống để dùng minh họa chai nước hoa)</span><input id="product-image" type="url" maxlength="500" placeholder="https://..."></label>
+        <label class="admin-form__full">Ảnh sản phẩm <span>(đường dẫn ảnh trong dự án hoặc URL)</span><input id="product-image" type="text" maxlength="500" placeholder="assets/images/…"></label>
         <p class="admin-form__message" id="product-form-message" role="status" aria-live="polite"></p>
         <div class="admin-dialog__actions">
           <button class="admin-secondary" type="button" data-close-modal>Hủy</button>

@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
     card.dataset.productId = product.id;
     card.dataset.category = product.category;
     card.dataset.region = product.region;
-    card.dataset.search = `${product.categoryLabel} ${product.search} ${product.name} ${product.brand} ${product.concentration} ${product.size}`;
+    card.dataset.search = `${product.categoryLabel} ${product.origin} ${product.notes} ${product.audience} ${product.search} ${product.name} ${product.brand} ${product.concentration} ${product.size}`;
 
     const thumb = document.createElement('div');
     thumb.className = `product-thumb ${product.tone}${product.image ? ' product-thumb--photo' : ''}`;
@@ -57,16 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
     brand.textContent = product.brand;
     info.append(brand, name, category);
 
-    if (product.rating > 0) {
-      const rating = document.createElement('div');
-      rating.className = 'rating';
-      rating.setAttribute('aria-label', `Đánh giá ${product.rating} trên 5`);
-      rating.append(document.createTextNode('★★★★★ '));
-      const reviewCount = document.createElement('span');
-      reviewCount.textContent = `${product.rating.toFixed(1)} (${product.reviews})`;
-      rating.append(reviewCount);
-      info.append(rating);
-    }
+    info.append(SillageReviews.ratingLink(product));
 
     const bottom = document.createElement('div');
     bottom.className = 'product-bottom';
@@ -91,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
     titleLink.href = detailUrl;
     titleLink.textContent = product.name;
     name.replaceChildren(titleLink);
-    card.append(imageLink, info);
+    card.append(imageLink, info, SillageFavorites.button(product));
     return card;
   }
 
@@ -107,7 +98,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   try {
     if (!productStore) throw new Error('Không tải được kho sản phẩm SILLAGE.');
-    renderProductCards(productStore.readProducts());
+    const products = productStore.readProducts();
+    const rest = products.slice(4).sort((a,b) => Number(b.badge === 'MỚI') - Number(a.badge === 'MỚI'));
+    renderProductCards([...products.slice(0,4), ...rest]);
   } catch (error) {
     console.error('Không thể đồng bộ danh sách sản phẩm.', error);
     const message = document.querySelector('#product-data-message');
@@ -134,48 +127,122 @@ document.addEventListener('DOMContentLoaded', () => {
   const normalize = (value) => value
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
-    .toLocaleLowerCase('vi');
+    .toLocaleLowerCase('vi').replaceAll('đ', 'd').replace(/[’']/g, '');
 
-  function filterProducts() {
+  const audience = document.querySelector('#audience');
+  const brand = document.querySelector('#brand');
+  const budget = document.querySelector('#budget');
+  const order = document.querySelector('#order-by');
+  const wishlist = document.querySelector('#saved-only');
+  const reset = document.querySelector('#clear-filters');
+  const count = document.querySelector('#product-count');
+  const more = document.querySelector('#more-products');
+  const filters = [audience, brand, budget, order];
+  const pageSize = 12;
+  let limit = pageSize;
+  let saved = SillageFavorites.read();
+  const isSavedOnly = () => wishlist.getAttribute('aria-pressed') === 'true';
+  const itemFor = card => productsById.get(card.dataset.productId);
+  const brands = [...new Set([...productsById.values()].map(p => p.brand))];
+  brands.sort((a,b) => a.localeCompare(b,'vi')).forEach(name => brand.add(new Option(name, name)));
+
+  function filterProducts(animate = false) {
     const query = normalize(search.value.trim());
-    let visibleCount = 0;
-
-    cards.forEach((card) => {
-      const matchesCategory = activeCategory === 'all' || card.dataset.category === activeCategory;
-      const matchesRegion = activeRegion === 'all' || card.dataset.region === activeRegion;
-      const matchesSearch = matchesSearchTerms(card, query);
-      const visible = matchesCategory && matchesRegion && matchesSearch;
-
-      card.hidden = !visible;
-      if (visible) visibleCount += 1;
+    const filtered = cards.filter(card => {
+      const p = itemFor(card);
+      if (!p) return false;
+      if (activeCategory === 'small') {
+        if (parseInt(p.size, 10) > 30 && p.category !== 'small') return false;
+      } else if (activeCategory !== 'all' && p.category !== activeCategory) return false;
+      if (activeRegion !== 'all' && p.region !== activeRegion) return false;
+      if (isSavedOnly() && !saved.has(p.id)) return false;
+      if (audience.value && p.audience !== audience.value) return false;
+      if (brand.value && p.brand !== brand.value) return false;
+      const tier = p.price < 2000000 ? 'low' : p.price < 4000000 ? 'mid' : 'high';
+      return (!budget.value || budget.value === tier) && matchesSearchTerms(card, query);
     });
-
-    const noProducts = cards.length === 0;
-    const shouldShowEmptyState = visibleCount === 0;
-    emptyState.hidden = !shouldShowEmptyState;
-
-    if (shouldShowEmptyState) {
-      const title = emptyState.querySelector('strong');
-      const detail = emptyState.querySelector('small');
-      if (noProducts) {
-        if (title) title.textContent = 'Hiện chưa có sản phẩm đang bán';
-        if (detail) detail.textContent = 'SILLAGE sẽ sớm giới thiệu những mùi hương mới.';
-      } else {
-        if (title) title.textContent = `Không tìm thấy sản phẩm với "${search.value.trim()}"`;
-        if (detail) detail.textContent = 'Hãy thử tên khác, thương hiệu hoặc nốt hương.';
-      }
+    const score = card => SillageReviews.summary(itemFor(card)).score || 0;
+    const sorts = {
+      new: (a,b) => Number(itemFor(b).badge === 'MỚI') - Number(itemFor(a).badge === 'MỚI') || cards.indexOf(b) - cards.indexOf(a),
+      asc: (a,b) => itemFor(a).price - itemFor(b).price,
+      desc: (a,b) => itemFor(b).price - itemFor(a).price,
+      rated: (a,b) => score(b) - score(a)
+    };
+    if (sorts[order.value]) filtered.sort(sorts[order.value]);
+    const visible = filtered.slice(0,limit);
+    cards.forEach(card => { card.hidden = !visible.includes(card); });
+    // Keep keyboard navigation in the same order as the visible cards.
+    if (visible.some((card,i) => productGrid.children[i] !== card)) productGrid.prepend(...visible);
+    if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      visible.slice(0,12).forEach((card,i) => card.animate(
+        [{ opacity:.35, transform:'translateY(7px)' }, { opacity:1, transform:'translateY(0)' }],
+        { duration:225, delay:Math.min(i, 5)*20, easing:'ease-out', fill:'backwards' }));
+    }
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      const active = btn.dataset.filter === (audience.value === 'Unisex' && activeCategory === 'all' ? 'unisex' : activeCategory);
+      btn.classList.toggle('active',active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    document.querySelectorAll('[data-region-filter]').forEach(btn =>
+      btn.setAttribute('aria-pressed', String(activeRegion === btn.dataset.regionFilter)));
+    wishlist.querySelector('span').textContent = cards.filter(card => saved.has(card.dataset.productId)).length;
+    count.textContent = filtered.length + ' sản phẩm';
+    reset.hidden = !query && activeCategory === 'all' && activeRegion === 'all' && !isSavedOnly() && !filters.some(el => el.value);
+    more.hidden = visible.length === filtered.length;
+    more.textContent = 'Xem thêm ' + Math.min(pageSize,filtered.length-visible.length) + ' sản phẩm';
+    emptyState.hidden = filtered.length > 0;
+    if (!filtered.length && productsById.size) {
+      emptyState.querySelector('strong').textContent = isSavedOnly() && !saved.size ? 'Bạn chưa lưu nước hoa nào' : 'Không có sản phẩm phù hợp';
+      emptyState.querySelector('small').textContent = isSavedOnly() && !saved.size ?
+        'Nhấn vào trái tim trên ảnh để lưu lại những mùi hương bạn thích.' : 'Hãy thử từ khóa khác hoặc xóa bớt bộ lọc.';
     }
   }
-
-  function setCategory(category) {
-    activeCategory = category;
-    document.querySelectorAll('.filter-btn').forEach((button) => {
-      const active = button.dataset.filter === category;
-      button.classList.toggle('active', active);
-      button.setAttribute('aria-pressed', String(active));
-    });
-    filterProducts();
+  function resetFilters(clearSearch = true) {
+    activeCategory = activeRegion = 'all';
+    filters.forEach(el => el.value = '');
+    wishlist.setAttribute('aria-pressed','false');
+    closeSuggestions();
+    if (clearSearch) search.value = '';
+    limit = pageSize;
   }
+  function pick(value) {
+    resetFilters();
+    if (['Nam','Nữ','unisex'].includes(value)) audience.value = value === 'unisex' ? 'Unisex' : value;
+    else if (value === 'saved') wishlist.setAttribute('aria-pressed','true');
+    else if (value === 'new') order.value = 'new';
+    else activeCategory = value;
+    filterProducts(true);
+  }
+  function refreshScores() {
+    cards.forEach(card => {
+      if (itemFor(card)) card.querySelector('.score-link').replaceWith(SillageReviews.ratingLink(itemFor(card)));
+    });
+    if (order.value === 'rated') filterProducts();
+  }
+  function showProducts() {
+    document.querySelector('#products').scrollIntoView({ block:'start' });
+  }
+  more.onclick = () => { limit += pageSize; filterProducts(); };
+  reset.onclick = () => pick('all');
+  filters.forEach(el => el.addEventListener('change', () => { limit = pageSize; filterProducts(true); }));
+  wishlist.onclick = () => {
+    wishlist.setAttribute('aria-pressed', String(!isSavedOnly()));
+    limit = pageSize;
+    filterProducts(true);
+  };
+  document.addEventListener('sillage:favorites', event => { saved = event.detail; filterProducts(); });
+  document.querySelectorAll('[data-pick]').forEach(btn => btn.addEventListener('click', () => {
+    pick(btn.dataset.pick);
+    showProducts();
+  }));
+  filterProducts();
+  SillageReviews.ready.then(refreshScores);
+  window.addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    SillageReviews.sync().then(refreshScores);
+    cart = readCart();
+    renderCart();
+  });
 
   function getCardName(card) {
     return card.querySelector('h3')?.textContent.trim() || '';
@@ -286,124 +353,53 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function selectSuggestion(card) {
-    activeCategory = 'all';
-    activeRegion = 'all';
-    document.querySelectorAll('.filter-btn').forEach((button) => {
-      const active = button.dataset.filter === 'all';
-      button.classList.toggle('active', active);
-      button.setAttribute('aria-pressed', String(active));
-    });
-
+    resetFilters();
     search.value = getCardName(card);
-    closeSuggestions();
-    const productGrid = document.querySelector('#product-grid');
-    productGrid?.style.removeProperty('min-height');
     filterProducts();
-
-    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.scrollIntoView({ block: 'center' });
   }
 
-  document.querySelectorAll('.filter-btn').forEach((button) => {
+  document.querySelectorAll('.filter-btn').forEach(button => {
     button.addEventListener('click', () => {
-      activeRegion = 'all';
+      const value = button.dataset.filter;
+      if (value === 'all') return pick('all');
+      activeCategory = value === 'unisex' ? 'all' : value;
+      if (value === 'unisex') audience.value = 'Unisex';
       search.value = '';
       closeSuggestions();
-      setCategory(button.dataset.filter);
+      limit = pageSize;
+      filterProducts(true);
     });
   });
-
-  document.querySelectorAll('[data-story-search]').forEach((button) => {
+  document.querySelectorAll('[data-story-search], [data-region-filter]').forEach(button => {
     button.addEventListener('click', () => {
-      activeRegion = button.dataset.storySearch === 'Pháp' ? 'europe' : 'america';
-      search.value = button.dataset.storySearch;
-      setCategory('all');
-      document.querySelector('#products').scrollIntoView({ behavior: 'smooth' });
+      resetFilters();
+      activeRegion = button.dataset.regionFilter || 'all';
+      search.value = button.dataset.storySearch || '';
+      filterProducts(true);
+      showProducts();
     });
   });
 
-  document.querySelectorAll('[data-region-filter]').forEach((button) => {
-    button.addEventListener('click', () => {
-      activeRegion = button.dataset.regionFilter;
-      search.value = '';
-      setCategory('all');
-    });
-  });
-
- search.addEventListener('input', () => {
-    const scrollPosition = window.scrollY;
-
-    activeRegion = 'all';
-    activeCategory = 'all';
-
-    document.querySelectorAll('.filter-btn').forEach((button) => {
-      const active = button.dataset.filter === 'all';
-      button.classList.toggle('active', active);
-      button.setAttribute('aria-pressed', String(active));
-    });
-
+  search.addEventListener('input', () => {
+    resetFilters(false);
     filterProducts();
     renderSuggestions();
-
-    window.requestAnimationFrame(() => {
-      const previousScrollBehavior = document.documentElement.style.scrollBehavior;
-      document.documentElement.style.scrollBehavior = 'auto';
-      window.scrollTo(0, scrollPosition);
-      document.documentElement.style.scrollBehavior = previousScrollBehavior;
-    });
-
-    window.requestAnimationFrame(() => {
-      window.scrollTo(0, scrollPosition);
-    });
-
-    window.setTimeout(() => window.scrollTo(0, scrollPosition), 50);
-    window.setTimeout(() => window.scrollTo(0, scrollPosition), 200);
   });
-
-  search.addEventListener('keydown', (event) => {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+  search.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeSuggestions();
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
-      search.focus({ preventScroll: true });
-      return;
-    }
-
-    if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      updateActiveSuggestion(suggestionIndex + 1);
-      return;
-    }
-
-    if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      updateActiveSuggestion(suggestionIndex - 1);
-      return;
-    }
-
-    if (event.key === 'Escape') {
-      closeSuggestions();
-      search.removeAttribute('aria-activedescendant');
-      return;
-    }
-
-   if (event.key === 'Enter') {
-      event.preventDefault();
-      if (suggestionIndex >= 0 && currentSuggestions[suggestionIndex]) {
-        selectSuggestion(currentSuggestions[suggestionIndex].card);
-      } else {
-        activeCategory = 'all';
-        activeRegion = 'all';
-        document.querySelectorAll('.filter-btn').forEach((button) => {
-          const active = button.dataset.filter === 'all';
-          button.classList.toggle('active', active);
-          button.setAttribute('aria-pressed', String(active));
-        });
-        closeSuggestions();
-        filterProducts();
-        document.querySelector('#products')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      if (suggestions.hidden) renderSuggestions();
+      updateActiveSuggestion(suggestionIndex + (event.key === 'ArrowDown' ? 1 : -1));
     }
   });
-
-  search.closest('.search-form').addEventListener('submit', (event) => event.preventDefault());
+  search.closest('.search-form').addEventListener('submit', event => {
+    event.preventDefault();
+    if (suggestionIndex >= 0) selectSuggestion(currentSuggestions[suggestionIndex].card);
+    else { closeSuggestions(); filterProducts(); showProducts(); }
+    search.blur();
+  });
 
   document.addEventListener('click', (event) => {
     if (!search.closest('.search-form').contains(event.target)) {
