@@ -1,10 +1,6 @@
-$(function () {
+$(async function () {
   const CART_KEY = 'sillage_cart';
-  const ORDERS_KEY = 'sillage_orders';
-  const FREE_SHIPPING_THRESHOLD = 5000000;
-  const STANDARD_SHIPPING = 35000;
-  const EXPRESS_SHIPPING = 60000;
-  const POINT_VALUE = 100;
+  const RETRY_KEY = 'sillage_checkout_request';
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const account = window.SillageAccount;
   const addressData = window.SILLAGE_VIETNAM_ADDRESS?.provinces;
@@ -21,11 +17,17 @@ $(function () {
   const $submit = $('#checkout-submit');
   const $formMessage = $('#checkout-form-message');
   const $modal = $('#order-modal');
+  await account.ready;
   let cart = readCart();
   let currentUser = account.getCurrentUser();
   let appliedVoucher = null;
   let lastFocusedElement = null;
-  let pendingOrderNumber = null;
+  let quote = null;
+  let revision = 0;
+  let submitting = false;
+  let cartChanged = false;
+  const requestId = cart?.requestId || sessionStorage.getItem(RETRY_KEY) || account.requestId();
+  let confirmationId = null;
   const paymentReference = createPaymentReference();
 
   function readCart() {
@@ -38,16 +40,6 @@ $(function () {
       return null;
     }
 
-    function readOrders() {
-      const serialized = window.localStorage.getItem(ORDERS_KEY);
-      if (serialized === null) return [];
-      const parsed = JSON.parse(serialized);
-      if (!Array.isArray(parsed)) {
-        throw new TypeError('Lịch sử đơn hàng đã lưu không đúng định dạng.');
-      }
-      return parsed;
-    }
-
     if (!storedCart) return { items: [], samples: [], giftWrap: false, giftMessage: '' };
 
     try {
@@ -56,31 +48,10 @@ $(function () {
         throw new TypeError('Dữ liệu giỏ hàng không đúng định dạng.');
       }
 
-      const items = parsed.items
-        .filter((item) => item && typeof item.name === 'string' && item.name.trim())
-        .map((item) => ({
-          id: typeof item.id === 'string' ? item.id : item.name,
-          name: item.name.trim(),
-          brand: typeof item.brand === 'string' ? item.brand : '',
-          size: typeof item.size === 'string' ? item.size : '',
-          concentration: typeof item.concentration === 'string' ? item.concentration : '',
-          price: Number.isSafeInteger(item.price) && item.price >= 0 ? item.price : 0,
-          quantity: Number.isSafeInteger(item.quantity) && item.quantity > 0 ? item.quantity : 1,
-          image: safeImageSource(item.image),
-          visual: {
-            tone: typeof item.visual?.tone === 'string' && /^tone-[a-z0-9-]+$/.test(item.visual.tone)
-              ? item.visual.tone
-              : 'tone-cocoa',
-            bottleClasses: Array.isArray(item.visual?.bottleClasses)
-              ? item.visual.bottleClasses.filter((name) => typeof name === 'string' && /^bottle-[a-z0-9-]+$/.test(name))
-              : [],
-            label: typeof item.visual?.label === 'string' ? item.visual.label : item.name,
-            labelSub: typeof item.visual?.labelSub === 'string' ? item.visual.labelSub : ''
-          }
-        }));
-
+      const items = parsed.items.map(({ id, quantity }) => ({ id, quantity }));
       return {
         items,
+        requestId: parsed.requestId,
         samples: Array.isArray(parsed.samples)
           ? [...new Set(parsed.samples.filter((sample) => typeof sample === 'string'))].slice(0, 2)
           : [],
@@ -93,58 +64,13 @@ $(function () {
     }
   }
 
-  function safeImageSource(source) {
-    if (typeof source !== 'string' || source.trim() === '') return '';
-
-    try {
-      const url = new URL(source, window.location.href);
-      return ['https:', 'http:', 'file:'].includes(url.protocol) ? url.href : '';
-    } catch (error) {
-      console.error('Đường dẫn hình ảnh sản phẩm không hợp lệ.', error);
-      return '';
-    }
-  }
-
-  function getValidItems() {
-    if (!cart) return [];
-    return cart.items.filter((item) => item.quantity > 0);
-  }
-
-  function getSubtotal() {
-    return getValidItems().reduce((total, item) => total + item.price * item.quantity, 0);
-  }
-
-  function getShippingCost() {
-    if (!cart || getValidItems().length === 0) return 0;
-    if (appliedVoucher === 'FREESHIP') return 0;
-    if ($('input[name="shipping"]:checked').val() === 'express') return EXPRESS_SHIPPING;
-    return getSubtotal() >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING;
-  }
-
-  function getDiscount() {
-    return appliedVoucher === 'SILLAGE10' ? Math.floor(getSubtotal() * 0.1) : 0;
-  }
-
-  function getPrePointsTotal() {
-    return Math.max(0, getSubtotal() + getShippingCost() - getDiscount());
-  }
-
-  function getMaximumPointsToUse() {
-    return currentUser ? Math.min(currentUser.points, Math.floor(getPrePointsTotal() / POINT_VALUE)) : 0;
-  }
-
-  function getPointsToUse() {
-    if (!currentUser || !$('#use-points').is(':checked')) return 0;
-    const requested = Math.max(0, Math.floor(Number($('#points-to-use').val()) || 0));
-    return Math.min(requested, getMaximumPointsToUse());
-  }
-
-  function getPointsDiscount() {
-    return getPointsToUse() * POINT_VALUE;
-  }
-
-  function getGrandTotal() {
-    return Math.max(0, getPrePointsTotal() - getPointsDiscount());
+  function basket() {
+    return {
+      items: cart.items,
+      shippingMethod: $('input[name="shipping"]:checked').val(),
+      voucher: appliedVoucher || '',
+      pointsUsed: currentUser && $('#use-points').is(':checked') ? Number($('#points-to-use').val()) : 0
+    };
   }
 
   function formatVnd(amount) {
@@ -170,7 +96,7 @@ $(function () {
   }
 
   function renderItems() {
-    const items = getValidItems();
+    const items = (quote?.lines || []).map(line => ({ ...line, visual: line }));
     const itemCount = items.reduce((total, item) => total + item.quantity, 0);
     $items.empty();
     $('#checkout-count').text(`${itemCount} sản phẩm`);
@@ -225,40 +151,56 @@ $(function () {
   function renderTotals() {
     const hasUser = Boolean(currentUser);
     const canUsePoints = hasUser && $('#use-points').is(':checked');
-    const maximumPoints = getMaximumPointsToUse();
-    const $pointsInput = $('#points-to-use');
-    if (canUsePoints && Number($pointsInput.val()) > maximumPoints) {
-      $pointsInput.val(maximumPoints);
-    }
+    const max = quote?.maxPoints || 0;
     $('#checkout-loyalty').prop('hidden', !hasUser);
     $('#checkout-member-note').prop('hidden', hasUser);
-    $('#available-points').text(hasUser ? currentUser.points : 0);
+    $('#available-points').text(currentUser?.points || 0);
     $('#points-use-controls').prop('hidden', !canUsePoints);
-    $pointsInput.prop('disabled', !canUsePoints).attr('max', maximumPoints);
-    $('#points-use-hint').text(
-      maximumPoints > 0
-        ? `Bạn có thể dùng tối đa ${maximumPoints} điểm cho đơn hàng này.`
-        : 'Đơn hàng hiện chưa đủ giá trị để sử dụng điểm.'
-    );
-
-    const subtotal = getSubtotal();
-    const shipping = getShippingCost();
-    const discount = getDiscount();
-    const standardShipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING;
-    const shippingWithoutVoucher = $('input[name="shipping"]:checked').val() === 'express'
-      ? EXPRESS_SHIPPING
-      : standardShipping;
-
-    $('#standard-shipping-price').text(standardShipping === 0 ? 'Miễn phí' : formatVnd(STANDARD_SHIPPING));
+    $('#points-to-use').prop('disabled', !canUsePoints).attr('max', max);
+    $('#points-use-hint').text('Bạn có thể dùng tối đa ' + max + ' điểm cho đơn hàng này.');
+    const {subtotal = 0, shipping = 0, discount = 0, pointsDiscount = 0,
+      shippingDiscount = 0, total = 0, standardShipping} = quote || {};
+    if (quote) $('#standard-shipping-price').text(standardShipping ? formatVnd(standardShipping) : 'Miễn phí');
     $('#checkout-subtotal').text(formatVnd(subtotal));
-    $('#checkout-shipping').text(shipping === 0 ? 'Miễn phí' : formatVnd(shipping));
-    $('#checkout-discount-row').prop('hidden', discount === 0 && !(appliedVoucher === 'FREESHIP' && shippingWithoutVoucher > 0));
-    $('#checkout-discount').text(discount > 0 ? `−${formatVnd(discount)}` : 'Miễn phí vận chuyển');
-    $('#checkout-points-row').prop('hidden', getPointsDiscount() === 0);
-    $('#checkout-points-discount').text(`−${formatVnd(getPointsDiscount())}`);
-    $('#checkout-total').text(formatVnd(getGrandTotal()));
-    $('#vietqr-amount').text(formatVnd(getGrandTotal()));
-    $('#vietqr-reference').text(`SILLAGE ${paymentReference}`);
+    $('#checkout-shipping').text(shipping ? formatVnd(shipping) : 'Miễn phí');
+    $('#checkout-discount-row').prop('hidden', !discount && !shippingDiscount);
+    $('#checkout-discount').text(discount ? '−' + formatVnd(discount) :
+      (shipping ? 'Giảm phí vận chuyển ' + formatVnd(shippingDiscount) : 'Miễn phí vận chuyển'));
+    $('#checkout-points-row').prop('hidden', !pointsDiscount);
+    $('#checkout-points-discount').text('−' + formatVnd(pointsDiscount));
+    $('#checkout-total, #vietqr-amount').text(formatVnd(total));
+    $('#vietqr-reference').text('SILLAGE ' + paymentReference);
+  }
+
+  async function refreshQuote(voucherChange = false) {
+    if (cartChanged) return;
+    const version = ++revision;
+    $submit.prop('disabled', true);
+    if (!cart?.items.length) {
+      quote = null;
+      renderItems();
+      renderTotals();
+      return;
+    }
+    try {
+      const result = await account.request('quote', basket());
+      if (version !== revision) return;
+      quote = result.quote;
+      currentUser = result.user;
+      renderItems();
+      renderTotals();
+      $submit.prop('disabled', submitting);
+      if (voucherChange && appliedVoucher) showVoucherMessage('Đã áp dụng mã ' + appliedVoucher + '.', true);
+    } catch (error) {
+      if (version !== revision) return;
+      quote = null;
+      if (voucherChange && appliedVoucher) {
+        appliedVoucher = null;
+        showVoucherMessage(error.message, false);
+        return refreshQuote();
+      }
+      $formMessage.text(error.message);
+    }
   }
 
   function createPaymentReference() {
@@ -391,175 +333,82 @@ $(function () {
 
   function applyVoucher() {
     const code = $('#voucher-code').val().trim().toUpperCase();
-    if (!code) {
-      appliedVoucher = null;
-      showVoucherMessage('Vui lòng nhập mã giảm giá.', false);
-      renderTotals();
-      return;
-    }
-
-    if (code === 'SILLAGE10' || code === 'FREESHIP') {
-      appliedVoucher = code;
-      $('#voucher-code').val(code);
-      showVoucherMessage(
-        code === 'SILLAGE10'
-          ? 'Mã hợp lệ — giảm 10% trên tạm tính.'
-          : 'Mã hợp lệ — miễn phí vận chuyển.',
-        true
-      );
-    } else {
-      appliedVoucher = null;
-      showVoucherMessage('Mã giảm giá không hợp lệ hoặc đã hết hạn.', false);
-    }
-    renderTotals();
+    appliedVoucher = code || null;
+    $('#voucher-code').val(code);
+    if (!code) showVoucherMessage('Đã bỏ mã giảm giá.', true);
+    refreshQuote(true);
   }
 
-  function getPaymentLabel() {
+  function getPaymentLabel(method) {
     const labels = {
       cod: 'Thanh toán khi nhận hàng (COD)',
-      vietqr: 'Chuyển khoản ngân hàng (VietQR)',
-      vnpay: 'Ví điện tử VNPAY / Thẻ ngân hàng'
+      vietqr: 'VietQR (minh họa)',
+      vnpay: 'VNPAY (minh họa)'
     };
-    return labels[$('input[name="payment"]:checked').val()] || labels.cod;
+    return labels[method] || labels.cod;
   }
 
-  function createOrderNumber() {
-    const year = new Date().getFullYear();
-    const suffix = String(Math.floor(Math.random() * 9000) + 1000);
-    return `#SLG-${year}${suffix}`;
-  }
-
-  function showOrderConfirmation() {
-    const shippingCost = getShippingCost();
-    const grandTotal = getGrandTotal();
-    const subtotal = getSubtotal();
-    const voucherDiscount = getDiscount();
-    const pointsUsed = getPointsToUse();
-    const pointsDiscount = pointsUsed * POINT_VALUE;
-    const pointsEarned = currentUser
-      ? Math.floor(Math.max(0, subtotal - voucherDiscount - pointsDiscount) / 100000) * 10
-      : 0;
-    const orderNumber = pendingOrderNumber || createOrderNumber();
-    const createdAt = new Date().toISOString();
-    const shippingLabel = $('input[name="shipping"]:checked')
-      .closest('.choice-card')
-      .find('.choice-card__copy strong')
-      .text();
-    const paymentLabel = getPaymentLabel();
-    const recipient = {
-      name: $('#customer-name').val().trim(),
-      phone: $('#customer-phone').val().trim(),
-      email: $('#customer-email').val().trim(),
-      address: [
-        $('#customer-street').val().trim(),
-        $('#customer-ward').val(),
-        $('#customer-district').val(),
-        addressData.find((province) => province.name === $('#customer-city').val())?.name
-      ].filter(Boolean).join(', ')
-    };
-    const order = {
-        id: orderNumber,
-        userEmail: currentUser?.email || recipient.email,
-        createdAt,
-        items: getValidItems().map((item) => ({
-          id: item.id,
-          name: item.name,
-          brand: item.brand,
-          size: item.size,
-          concentration: item.concentration,
-          price: item.price,
-          quantity: item.quantity
-        })),
-        samples: cart.samples.slice(),
-        giftWrap: cart.giftWrap,
-        giftMessage: cart.giftMessage,
-        subtotal,
-        shipping: shippingCost,
-        voucher: appliedVoucher,
-        voucherDiscount,
-        pointsUsed,
-        pointsDiscount,
-        pointsEarned,
-        total: grandTotal,
-        shippingMethod: $('input[name="shipping"]:checked').val(),
-        paymentMethod: $('input[name="payment"]:checked').val(),
-        recipient,
-        status: 'Chờ xác nhận'
-    };
-
+  async function refreshOrders() {
+    if (!confirmationId && (currentUser || cart?.items.length)) return;
     try {
-        if (currentUser) {
-          currentUser = account.updateUser(currentUser.email, (user) => {
-            if (user.orders.some((savedOrder) => savedOrder.id === orderNumber)) return user;
-            if (user.points < pointsUsed) {
-              throw new Error('Số điểm khả dụng đã thay đổi. Vui lòng tải lại trang và thử lại.');
-            }
+      const { orders } = await account.request('orders');
+      const current = orders.find(order => order.id === confirmationId);
+      if (current) $('#order-status').text(current.status);
+      if (!currentUser && !cart?.items.length && orders.length) {
+        $formMessage.text('Đơn trong phiên này · ' + orders.map(o => o.id + ' — ' + o.status).join(' · '));
+      }
+    } catch (error) { $formMessage.text(error.message); }
+  }
 
-            user.points = user.points - pointsUsed + pointsEarned;
-            user.lifetimePoints += pointsEarned;
-            user.orders = [order, ...user.orders];
-            const transactions = [];
-            if (pointsUsed > 0) {
-              transactions.push({
-                id: `${orderNumber}-redeem`,
-                type: 'redeemed',
-                points: -pointsUsed,
-                description: `Đổi điểm cho đơn hàng ${orderNumber}`,
-                orderId: orderNumber,
-                createdAt
-              });
-            }
-            if (pointsEarned > 0) {
-              transactions.push({
-                id: `${orderNumber}-earned`,
-                type: 'earned',
-                points: pointsEarned,
-                description: `Tích điểm từ đơn hàng ${orderNumber}`,
-                orderId: orderNumber,
-                createdAt
-              });
-            }
-            user.pointsHistory = [...transactions, ...user.pointsHistory];
-            return user;
-          });
-        }
-
-        const savedOrders = readOrders();
-        if (!savedOrders.some((savedOrder) => savedOrder && savedOrder.id === orderNumber)) {
-          window.localStorage.setItem(ORDERS_KEY, JSON.stringify([order, ...savedOrders]));
-        }
-      window.localStorage.removeItem(CART_KEY);
+  async function showOrderConfirmation() {
+    if (cartChanged || !quote || submitting || $submit.prop('disabled')) return;
+    submitting = true;
+    $submit.prop('disabled', true);
+    const value = id => $('#customer-' + id).val().trim();
+    const data = {
+      ...basket(), requestId, expectedTotal: quote.total,
+      name: value('name'), phone: value('phone'), email: value('email'), note: value('note'),
+      address: { province: value('city'), district: value('district'), ward: value('ward'), street: value('street') },
+      payment: $('input[name="payment"]:checked').val(),
+      samples: cart.samples, giftWrap: cart.giftWrap, giftMessage: cart.giftMessage
+    };
+    let order;
+    try {
+      sessionStorage.setItem(RETRY_KEY, requestId);
+      const result = await account.request('placeOrder', data);
+      order = result.order;
+      currentUser = result.user;
     } catch (error) {
-        console.error('Không thể lưu đơn hàng hoặc cập nhật điểm thành viên.', error);
-        $formMessage.text(error.message || 'Không thể cập nhật đơn hàng đã lưu. Vui lòng thử lại.');
+      submitting = false;
+      await refreshQuote();
+      $formMessage.text(error.message);
       return;
     }
-
-    $('#order-number').text(orderNumber);
+    confirmationId = order.id;
+    // Một tab khác có thể vừa bắt đầu giỏ hàng mới.
+    if (readCart()?.requestId === cart.requestId) localStorage.removeItem(CART_KEY);
+    sessionStorage.removeItem(RETRY_KEY);
+    const recipient = order.recipient;
+    $('#order-number').text(order.id);
     $('#order-recipient').empty().append(
       $('<strong>').text(recipient.name),
       $('<span>').text(recipient.address),
-      $('<span>').text(`${recipient.phone} · ${recipient.email}`),
-      $('<span>').text(`Vận chuyển: ${shippingLabel} · ${shippingCost === 0 ? 'Miễn phí' : formatVnd(shippingCost)}`),
-      $('<span>').text(`Thanh toán: ${paymentLabel} · Tổng ${formatVnd(grandTotal)}`),
-      ...(currentUser ? [
-        $('<span>').text(`Điểm sử dụng: ${pointsUsed} · Điểm nhận: ${pointsEarned} · Số dư: ${currentUser.points}`)
-      ] : [])
+      $('<span>').text(recipient.phone + ' · ' + recipient.email),
+      $('<span>').text((order.shippingMethod === 'express' ? 'Giao nhanh' : 'Giao tiêu chuẩn') + ' · ' +
+        (order.shipping ? formatVnd(order.shipping) : 'Miễn phí')),
+      $('<span>').text(getPaymentLabel(order.payment) + ' · Tổng ' + formatVnd(order.total)),
+      $('<strong id="order-status">').text(order.status)
     );
-    $('#order-modal-description').text(
-      currentUser
-        ? 'Đơn hàng đã được lưu trên thiết bị này. Điểm thành viên và lịch sử đơn hàng đã được cập nhật.'
-        : 'Đơn hàng demo đã được ghi nhận trên thiết bị này. Chưa có đơn hàng hoặc giao dịch nào được gửi tới cửa hàng.'
-    );
+    $('#order-modal-description').text(currentUser
+      ? 'Đã dùng ' + order.pointsUsed + ' điểm. Điểm thưởng sẽ được cộng khi đơn hoàn thành.'
+      : 'Đã ghi nhận đơn hàng. Bạn có thể xem trạng thái tại trang thanh toán trong phiên này.');
     lastFocusedElement = document.activeElement;
     $modal.addClass('is-open').attr('aria-hidden', 'false');
     $('body').addClass('order-modal-open');
     $('.order-card__close').trigger('focus');
     cart = { items: [], samples: [], giftWrap: false, giftMessage: '' };
-    pendingOrderNumber = null;
-    appliedVoucher = null;
-    renderItems();
-    renderTotals();
+    await refreshQuote();
+    refreshOrders();
   }
 
   function closeOrderModal() {
@@ -584,15 +433,16 @@ $(function () {
     if (this.id && this.id.startsWith('customer-')) validateField(this.id);
   });
 
-  $('input[name="shipping"]').on('change', renderTotals);
+  $('input[name="shipping"]').on('change', () => refreshQuote());
   $('input[name="payment"]').on('change', updatePaymentDetail);
   $('#use-points').on('change', function () {
     if (this.checked && Number($('#points-to-use').val()) === 0) {
-      $('#points-to-use').val(getMaximumPointsToUse());
+      $('#points-to-use').val(quote?.maxPoints || 0);
     }
     renderTotals();
+    refreshQuote();
   });
-  $('#points-to-use').on('input change', renderTotals);
+  $('#points-to-use').on('input change', () => refreshQuote());
   $('#voucher-apply').on('click', applyVoucher);
   $('#voucher-code').on('keydown', function (event) {
     if (event.key === 'Enter') {
@@ -603,7 +453,7 @@ $(function () {
 
   $form.on('submit', function (event) {
     event.preventDefault();
-    if (!cart || getValidItems().length === 0) {
+    if (!cart?.items.length) {
       $formMessage.text('Giỏ hàng đang trống. Hãy quay lại bộ sưu tập để chọn sản phẩm.');
       return;
     }
@@ -634,7 +484,22 @@ $(function () {
   });
 
   prefillFromAccount();
-  renderItems();
-  renderTotals();
+  refreshQuote();
+  account.request('vouchers').then(({ vouchers }) => {
+    for (const code of vouchers) $('.voucher-hints').append($('<span>').text(code));
+  }).catch(error => showVoucherMessage(error.message, false));
+  refreshOrders();
+  window.addEventListener('storage', event => {
+    if (event.key !== CART_KEY || submitting || !cart?.items.length) return;
+    cartChanged = true;
+    ++revision;
+    quote = null;
+    $submit.prop('disabled', true);
+    $formMessage.text('Giỏ hàng đã thay đổi ở tab khác. Vui lòng tải lại trước khi đặt hàng.');
+  });
+  window.addEventListener('focus', refreshOrders);
+  setInterval(() => {
+    if (!document.hidden && confirmationId && $modal.hasClass('is-open')) refreshOrders();
+  }, 10000);
   updatePaymentDetail();
 });

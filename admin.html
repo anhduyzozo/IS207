@@ -58,8 +58,8 @@
       </div>
       <p class="admin-message" id="admin-message" role="status" aria-live="polite"></p>
       <div class="admin-notice">
-        <strong>Bản trải nghiệm cục bộ</strong>
-        <span>Phân quyền và dữ liệu trong localStorage chỉ dùng minh họa, không thay thế quản trị an toàn phía máy chủ.</span>
+        <strong>Quản lý cửa hàng</strong>
+        <span>Ngừng bán sẽ ẩn sản phẩm khỏi cửa hàng và giữ nguyên chi tiết các đơn đã đặt.</span>
       </div>
 
       <section class="admin-panel" id="admin-panel-overview" role="tabpanel" aria-labelledby="admin-tab-overview" data-admin-panel="overview">
@@ -196,8 +196,12 @@
         <label>Dung tích<input id="product-size" type="text" maxlength="30" placeholder="100 ml" required></label>
         <label>Dành cho<select id="product-audience" required><option>Nam</option><option>Nữ</option><option>Unisex</option></select></label>
         <label>Nốt hương<input id="product-notes" type="text" maxlength="160" placeholder="Cam, gỗ đàn hương và vani"></label>
+        <label>Xuất xứ<input id="product-origin" type="text" maxlength="100" required></label>
+        <label>Khu vực<select id="product-region"><option value="europe">Châu Âu</option><option value="america">Châu Mỹ</option></select></label>
+        <label>Tồn kho<input id="product-stock" type="number" min="0" max="1000000" step="1" required></label>
+        <label>Trạng thái<select id="product-active"><option value="1">Đang bán</option><option value="0">Ngừng bán</option></select></label>
         <label>Giá bán (VNĐ)<input id="product-price" type="number" min="1" step="1" inputmode="numeric" required></label>
-        <label class="admin-form__full">Ảnh sản phẩm <span>(đường dẫn ảnh trong dự án hoặc URL)</span><input id="product-image" type="text" maxlength="500" placeholder="assets/images/…"></label>
+        <label class="admin-form__full">Ảnh sản phẩm <span>(đường dẫn ảnh trong dự án hoặc URL)</span><input id="product-image" type="text" maxlength="255" placeholder="assets/images/…"></label>
         <p class="admin-form__message" id="product-form-message" role="status" aria-live="polite"></p>
         <div class="admin-dialog__actions">
           <button class="admin-secondary" type="button" data-close-modal>Hủy</button>
@@ -256,7 +260,7 @@
       <button class="admin-dialog__close" type="button" aria-label="Đóng" data-close-modal>×</button>
       <span class="section-kicker">SILLAGE · SOURCE DATA</span>
       <h2 id="export-products-title">Xuất mã dữ liệu sản phẩm</h2>
-      <p class="admin-dialog__intro" id="export-products-hint">Dữ liệu mới nhất từ trình duyệt. Trong <code>js/product-store.js</code>, thay biểu thức khởi tạo bên phải dấu bằng của <code>DEFAULT_PRODUCTS</code> bằng mảng này.</p>
+      <p class="admin-dialog__intro" id="export-products-hint">Bản sao danh mục hiện tại từ máy chủ, bao gồm cả sản phẩm đã ngừng bán.</p>
       <label class="admin-export__label" for="export-products-code">Mảng sản phẩm</label>
       <textarea class="admin-export__code" id="export-products-code" rows="16" readonly spellcheck="false"></textarea>
       <div class="admin-dialog__actions">

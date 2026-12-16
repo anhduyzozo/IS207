@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   const root = document.querySelector('#product-detail');
   const store = window.SillageProductStore;
   const money = value => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
     catch { document.querySelector('#detail-cart-count').textContent = '0'; }
   }
   try {
-    const products = store.readProducts();
+    const { products } = await store.readProducts();
     const id = new URLSearchParams(location.search).get('id');
     const product = products.find(item => item.id === id);
     if (!product) {
@@ -58,13 +58,17 @@ document.addEventListener('DOMContentLoaded', () => {
     copy.append(specs);
     const form = el('form', 'detail-buy');
     const label = el('label', '', 'Số lượng');
-    const quantity = el('input'); quantity.type = 'number'; quantity.min = '1'; quantity.max = '99'; quantity.step = '1'; quantity.value = '1'; quantity.required = true;
+    const quantity = el('input'); quantity.type = 'number'; quantity.min = '1'; quantity.max = String(Math.min(99, product.stock)); quantity.step = '1'; quantity.value = '1'; quantity.required = true;
     label.append(quantity);
     const button = el('button', 'btn-primary', 'Thêm vào giỏ hàng'); button.type = 'submit';
     const status = el('p', 'detail-status'); status.setAttribute('role', 'status');
     const checkout = el('button','btn-primary buy-now','Mua ngay');
     checkout.type = 'submit';
     checkout.title = 'Thêm sản phẩm và thanh toán giỏ hàng';
+    if (!product.stock) {
+      quantity.disabled = button.disabled = checkout.disabled = true;
+      status.textContent = 'Sản phẩm tạm hết hàng.';
+    }
     form.append(label, button, checkout);
     form.addEventListener('submit', event => {
       event.preventDefault();
@@ -73,8 +77,14 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         const saved = cart();
         const existing = saved.items.find(item => item.id === product.id);
+        if ((existing?.quantity || 0) + count > Math.min(99, product.stock)) {
+          status.textContent = 'Số lượng trong giỏ vượt giới hạn mua hoặc tồn kho.';
+          return;
+        }
         if (existing) existing.quantity += count;
-        else saved.items.push({ id: product.id, name: product.name, brand: product.brand, size: product.size, concentration: product.concentration, price: product.price, quantity: count, image: product.image, visual: { tone: product.tone, bottleClasses: product.bottleClasses, label: product.label, labelSub: product.labelSub } });
+        else saved.items.push({ id: product.id, quantity: count });
+        saved.items = saved.items.map(({ id, quantity }) => ({ id, quantity }));
+        saved.requestId = SillageAccount.requestId();
         localStorage.setItem('sillage_cart', JSON.stringify(saved)); updateCount();
         if (event.submitter === checkout) location.href = 'checkout.html';
         status.textContent = `Đã thêm ${count} ${product.name} vào giỏ hàng.`;

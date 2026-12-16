@@ -36,7 +36,7 @@
     </div>
 
     <div class="checkout-layout">
-      <form class="checkout-form" id="checkout-form" novalidate>
+      <form class="checkout-form" id="checkout-form" method="post" novalidate>
         <section class="checkout-section" aria-labelledby="contact-title">
           <div class="checkout-section__heading">
             <span class="checkout-step">01</span>
@@ -69,7 +69,7 @@
             <span class="checkout-step">02</span>
             <div>
               <h2 id="address-title">Địa chỉ nhận hàng</h2>
-              <p>Chọn địa chỉ mẫu hoặc nhập thông tin nơi nhận.</p>
+              <p>Chọn địa chỉ và nhập thông tin nơi nhận.</p>
             </div>
           </div>
           <div class="checkout-fields">
@@ -163,7 +163,7 @@
                 <input id="payment-vietqr" type="radio" name="payment" value="vietqr">
                 <span class="choice-card__radio" aria-hidden="true"></span>
                 <span class="choice-card__copy">
-                  <strong>Chuyển khoản ngân hàng (VietQR)</strong>
+                  <strong>VietQR (minh họa)</strong>
                   <small>Quét mã QR minh họa để xem nội dung đơn hàng.</small>
                 </span>
               </label>
@@ -190,7 +190,7 @@
                 <input id="payment-vnpay" type="radio" name="payment" value="vnpay">
                 <span class="choice-card__radio" aria-hidden="true"></span>
                 <span class="choice-card__copy">
-                  <strong>Ví điện tử VNPAY / Thẻ ngân hàng</strong>
+                  <strong>VNPAY / Thẻ ngân hàng (minh họa)</strong>
                   <small>Thanh toán điện tử sẽ được xác nhận sau khi đặt đơn.</small>
                 </span>
               </label>
@@ -223,7 +223,7 @@
             <button type="button" id="voucher-apply">Áp dụng</button>
           </div>
           <p class="voucher-message" id="voucher-message" aria-live="polite"></p>
-          <div class="voucher-hints"><span>SILLAGE10</span><span>FREESHIP</span></div>
+          <div class="voucher-hints"></div>
         </div>
         <section class="checkout-loyalty" id="checkout-loyalty" aria-labelledby="checkout-loyalty-title" hidden>
           <div class="checkout-loyalty__heading">
@@ -233,7 +233,7 @@
             </div>
             <strong><span id="available-points">0</span> điểm</strong>
           </div>
-          <p class="checkout-loyalty__earning">Tích 10 điểm cho mỗi 100.000₫ giá trị sản phẩm sau ưu đãi.</p>
+          <p class="checkout-loyalty__earning">Khi đơn hoàn thành, tích 10 điểm cho mỗi 100.000₫ tiền hàng sau ưu đãi.</p>
           <label class="checkout-loyalty__toggle" for="use-points">
             <input id="use-points" type="checkbox">
             <span class="checkout-loyalty__check" aria-hidden="true"></span>

@@ -1,1 +1,9 @@
 ui-ux-pro-max-skill/
+
+.env
+.env.*
+*.local.php
+*.sqlite*
+*.log
+node_modules/
+*.key

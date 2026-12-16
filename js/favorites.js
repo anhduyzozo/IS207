@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const slot = () => 'sillage_favorites_' + (window.SillageAccount?.getCurrentUser()?.id || 'guest');
+  const slot = () => 'sillage_favorites_' + (window.SillageAccount.storageId());
   function read() {
     try { return new Set(JSON.parse(localStorage.getItem(slot()) || '[]')); }
     catch { return new Set(); }

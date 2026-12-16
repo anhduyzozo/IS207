@@ -1,4 +1,5 @@
-$(function () {
+$(async function () {
+  await window.SillageAccount.ready;
   const account = window.SillageAccount;
   const addressData = window.SILLAGE_VIETNAM_ADDRESS?.provinces;
   if (!account) throw new Error('Không tải được hệ thống tài khoản SILLAGE.');
@@ -8,6 +9,20 @@ $(function () {
   if (!user) {
     window.location.replace('auth.html?next=profile.html');
     return;
+  }
+
+  async function refresh() {
+    try {
+      user = (await account.request('profile')).profile;
+      renderMemberCard();
+      renderOrders();
+      renderPointsHistory();
+      return true;
+    } catch (error) {
+      if (error.status === 401) location.replace('auth.html?next=profile.html');
+      $('#profile-message').addClass('is-error').text(error.message);
+      return false;
+    }
   }
 
   const $saveMessage = $('#profile-save-message');
@@ -189,7 +204,7 @@ $(function () {
     setProfileTab(this.dataset.profileTab);
   });
 
-  $('#profile-form').on('submit', function (event) {
+  $('#profile-form').on('submit', async function (event) {
     event.preventDefault();
     clearFieldError('profile-name');
     clearFieldError('profile-phone');
@@ -211,20 +226,17 @@ $(function () {
     const ward = $('#default-ward').val();
     const street = $('#default-street').val().trim();
     const hasAddress = Boolean(province || district || ward || street);
-    if (hasAddress && (!province || !district || !ward)) {
-      $saveMessage.addClass('is-error').text('Vui lòng chọn đầy đủ Tỉnh / Thành phố, Quận / Huyện và Phường / Xã, hoặc để trống địa chỉ mặc định.');
+    if (hasAddress && (!province || !district || !ward || !street)) {
+      $saveMessage.addClass('is-error').text('Vui lòng chọn đầy đủ Tỉnh / Thành phố, Quận / Huyện và Phường / Xã và tên đường, hoặc để trống địa chỉ mặc định.');
       valid = false;
     }
     if (!valid) return;
 
     try {
-      user = account.updateUser(user.email, (current) => ({
-        ...current,
-        name,
-        phone,
-        defaultAddress: hasAddress ? { province, district, ward, street } : null
-      }));
-      renderMemberCard();
+      await account.request('saveProfile', {
+        name, phone, defaultAddress: hasAddress ? { province, district, ward, street } : null
+      });
+      await refresh();
       $saveMessage.addClass('is-success').text('Thông tin tài khoản đã được cập nhật.');
     } catch (error) {
       console.error('Không thể lưu thông tin tài khoản.', error);
@@ -232,17 +244,9 @@ $(function () {
     }
   });
 
-  document.addEventListener('sillage:account-updated', (event) => {
-    if (event.detail?.user?.email !== user.email) return;
-    user = event.detail.user;
-    renderMemberCard();
-    renderOrders();
-    renderPointsHistory();
-  });
-
-  renderMemberCard();
-  renderOrders();
-  renderPointsHistory();
+  if (!await refresh()) return;
+  $('[data-profile-tab]').on('click', refresh);
+  window.addEventListener('focus', refresh);
   fillForm();
 
   if (new URLSearchParams(window.location.search).get('welcome') === '1') {

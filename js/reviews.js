@@ -65,11 +65,9 @@
 
   const base = 'api/reviews.php';
   const stats = new Map();
-  const browserKey = 'sillage_feedback_v1';
-  let local = location.protocol === 'file:';
   const current = () => window.SillageAccount?.getCurrentUser();
   const key = () => {
-    const slot = 'sillage_author_' + (current()?.id || 'guest');
+    const slot = 'sillage_author_' + (window.SillageAccount.storageId());
     let value = localStorage.getItem(slot);
     if (!value) {
       value = Array.from(crypto.getRandomValues(new Uint8Array(32)), n => n.toString(16).padStart(2, '0')).join('');
@@ -86,39 +84,19 @@
     if (actual?.total) return actual;
     return { ...summarize(samples(product)), sample: true };
   }
-  const saved = () => JSON.parse(localStorage.getItem(browserKey) || '[]');
-  function localStats() {
-    const rows = saved();
-    for (const id of new Set(rows.map(r => r.product))) stats.set(id, summarize(rows.filter(r => r.product === id)));
-  }
   async function sync() {
-    stats.clear();
-    if (!local) {
-      try {
-        const result = await fetch(base, { cache: 'no-store' });
-        if (result.status === 404 || !result.headers.get('Content-Type')?.includes('application/json')) local = true;
-        else if (result.ok) (await result.json()).stats.forEach(row => stats.set(row.product, row));
-      } catch { /* Keep the catalog usable while offline. */ }
-    }
-    if (local) localStats();
+    try {
+      const result = await fetch(base, { cache: 'no-store' });
+      if (!result.ok) return;
+      const { stats: rows } = await result.json();
+      stats.clear();
+      rows.forEach(row => stats.set(row.product, row));
+    } catch { /* Kho đánh giá có thể tạm ngừng trong khi danh mục vẫn hoạt động. */ }
   }
   const ready = sync();
   async function request(product, data) {
     await ready;
     const owner = key();
-    if (local) {
-      let rows = saved();
-      const belongs = r => r.product === product && r.owner === owner;
-      if (data) {
-        if (data.id) rows = rows.filter(r => !belongs(r) || r.id !== data.id);
-        if (data.action !== 'delete') {
-          if (data.stars && rows.some(r => belongs(r) && r.stars)) throw new Error('Hãy sửa đánh giá trước để thay đổi số sao.');
-          rows.unshift({ ...data, id: data.id || Date.now(), created: Date.now()/1000, product, owner });
-        }
-        localStorage.setItem(browserKey, JSON.stringify(rows));
-      }
-      return rows.filter(r => r.product === product).map(r => ({ ...r, mine: belongs(r) }));
-    }
     const options = { headers: { 'X-Sillage-Key': owner }, cache: 'no-store' };
     if (data) {
       options.method = 'POST';
@@ -233,8 +211,7 @@
       choose(row?.stars || null);
       const alreadyRated = entries.some(r => r.mine && r.stars && r.id !== editing?.id);
       find('fieldset').hidden = alreadyRated;
-      find('.review-tip').textContent = (alreadyRated ? 'Để đổi số sao, chọn Sửa ở đánh giá của bạn.' : 'Bạn có thể chỉ bình luận hoặc chỉ chấm sao.') +
-        (local ? ' Bản xem trước này chỉ lưu trên trình duyệt của bạn.' : '');
+      find('.review-tip').textContent = (alreadyRated ? 'Để đổi số sao, chọn Sửa ở đánh giá của bạn.' : 'Bạn có thể chỉ bình luận hoặc chỉ chấm sao.');
       cancel.hidden = !row;
       send.textContent = row ? 'Lưu thay đổi' : 'Gửi bình luận';
       status.textContent = '';

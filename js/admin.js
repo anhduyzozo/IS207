@@ -1,8 +1,8 @@
-$(function () {
-  const ORDERS_KEY = 'sillage_orders';
+$(async function () {
+  await window.SillageAccount.ready;
   const account = window.SillageAccount;
   const productStore = window.SillageProductStore;
-  const validStatuses = ['Chờ xác nhận', 'Đang giao hàng', 'Hoàn thành', 'Đã hủy'];
+  let pointsRequestId;
   const tabTitles = {
     overview: 'Tổng quan',
     products: 'Quản lý sản phẩm',
@@ -110,10 +110,7 @@ $(function () {
 
   async function exportProducts() {
     try {
-      products = productStore.readProducts();
-      productsLoadFailed = false;
-      renderDashboard();
-      renderProducts();
+      await refreshAdmin();
       const code = JSON.stringify(products, null, 2);
       $('#export-products-code').val(code);
       openModal('export-products-modal');
@@ -123,54 +120,36 @@ $(function () {
     }
   }
 
-  function normalizeStatus(status) {
-    if (validStatuses.includes(status)) return status;
-    return 'Chờ xác nhận';
+  async function refreshAdmin() {
+    const data = await account.request('admin');
+    ({ products, orders, users } = data);
+    productsLoadFailed = false;
+    renderAll();
   }
 
-  function normalizeOrder(order, ownerEmail) {
-    if (!order || typeof order !== 'object' || Array.isArray(order) || typeof order.id !== 'string' || !order.id) {
-      throw new TypeError('Một đơn hàng đã lưu không đúng định dạng.');
+  async function refreshWhenVisible() {
+    if ($('.admin-modal.is-open').length) return;
+    try { await refreshAdmin(); }
+    catch (error) {
+      if (error.status === 403) location.replace('auth.html?next=admin.html');
+      productsLoadFailed = true;
+      showMessage(error.message, 'error');
     }
-
-    return {
-      ...order,
-      id: order.id,
-      userEmail: typeof order.userEmail === 'string'
-        ? order.userEmail
-        : (ownerEmail || order.recipient?.email || ''),
-      createdAt: typeof order.createdAt === 'string' ? order.createdAt : '',
-      items: Array.isArray(order.items) ? order.items : [],
-      recipient: order.recipient && typeof order.recipient === 'object' ? order.recipient : {},
-      total: Number.isSafeInteger(Number(order.total)) ? Number(order.total) : 0,
-      status: normalizeStatus(order.status)
-    };
   }
 
-  function saveOrders(nextOrders) {
-    window.localStorage.setItem(ORDERS_KEY, JSON.stringify(nextOrders));
-  }
-
-  function loadOrders() {
-    const accountOrders = users.flatMap((entry) => entry.orders.map((order) => normalizeOrder(order, entry.email)));
-    const serialized = window.localStorage.getItem(ORDERS_KEY);
-    const storedOrders = serialized === null ? [] : JSON.parse(serialized);
-    if (!Array.isArray(storedOrders)) {
-      throw new TypeError('Danh sách sillage_orders không đúng định dạng.');
-    }
-
-    const merged = new Map();
-    accountOrders.forEach((order) => merged.set(order.id, order));
-    storedOrders.map((order) => normalizeOrder(order)).forEach((order) => merged.set(order.id, order));
-    const mergedOrders = [...merged.values()].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
-    if (serialized !== JSON.stringify(mergedOrders)) saveOrders(mergedOrders);
-    return mergedOrders;
-  }
-
-  function tierFor(user) {
-    if (user.lifetimePoints >= 500) return 'Gold';
-    if (user.lifetimePoints >= 200) return 'Silver';
-    return 'Member';
+  async function submitChange(event, action, data, message, errorField) {
+    const button = $(event.currentTarget).find('button[type="submit"]');
+    if (button.prop('disabled')) return;
+    button.prop('disabled', true);
+    try {
+      await account.request(action, data);
+      closeModal($(event.currentTarget).closest('.admin-modal'));
+      showToast(message, 'success');
+      await refreshWhenVisible();
+    } catch (error) {
+      if (errorField) $(errorField).addClass('is-error').text(error.message);
+      else alert(error.message);
+    } finally { button.prop('disabled', false); }
   }
 
   function statusClass(status) {
@@ -192,7 +171,7 @@ $(function () {
       .reduce((sum, order) => sum + order.total, 0);
     $('#admin-revenue').text(formatVnd(completedRevenue));
     $('#admin-order-count').text(orders.length);
-    $('#admin-product-count').text(products.length);
+    $('#admin-product-count').text(products.filter(p => p.active).length);
     $('#admin-member-count').text(users.filter((entry) => entry.role === 'user').length);
 
     const latest = orders.slice().sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 5);
@@ -241,12 +220,12 @@ $(function () {
 
       const $actions = $('<div>').addClass('admin-table__actions').append(
         $('<button>').attr({ type: 'button', 'data-edit-product': product.id }).addClass('admin-icon-button').text('Sửa'),
-        $('<button>').attr({ type: 'button', 'data-delete-product': product.id }).addClass('admin-icon-button admin-icon-button--danger').text('Xóa')
+        $('<button>').attr({ type: 'button', 'data-delete-product': product.id }).addClass('admin-icon-button admin-icon-button--danger').text('Ngừng bán').prop('disabled', !product.active)
       );
       $body.append(
         $('<tr>').append(
           $('<td>').append($image),
-          $('<td>').append($('<strong>').text(product.name)),
+          $('<td>').append($('<strong>').text(product.name), $('<small>').text(product.active ? 'Kho: ' + product.stock : 'Ngừng bán')),
           cell(product.brand),
           cell(productStore.CATEGORY_LABELS[product.category]),
           cell(`${product.concentration} · ${product.size}`),
@@ -310,7 +289,7 @@ $(function () {
           cell(member.name),
           cell(member.email),
           cell(member.role === 'admin' ? 'Quản trị' : 'Thành viên'),
-          cell(tierFor(member)),
+          cell(member.tier),
           cell(`${member.points} điểm`),
           $('<td>').append($adjust)
         )
@@ -368,7 +347,11 @@ $(function () {
     const existing = product || null;
     $('#product-form')[0].reset();
     $('#product-form-message').empty();
-    $('#product-id').val(existing?.id || '');
+    $('#product-id').val(existing?.id || '').data('version', existing?.version || 0);
+    $('#product-origin').val(existing?.origin || '');
+    $('#product-region').val(existing?.region || 'europe');
+    $('#product-stock').val(existing?.stock ?? 25);
+    $('#product-active').val(existing?.active === false ? '0' : '1');
     $('#product-name').val(existing?.name || '');
     $('#product-brand').val(existing?.brand || '');
     $('#product-category').val(existing?.category || 'floral');
@@ -384,75 +367,25 @@ $(function () {
 
   function saveProduct(event) {
     event.preventDefault();
-    const id = $('#product-id').val();
-    const existing = products.find((product) => product.id === id);
-    const name = $('#product-name').val().trim();
-    const brand = $('#product-brand').val().trim();
-    const category = $('#product-category').val();
-    const concentration = $('#product-concentration').val().trim();
-    const size = $('#product-size').val().trim();
-    const price = Number($('#product-price').val());
-    const image = $('#product-image').val().trim();
-    const $formMessage = $('#product-form-message').removeClass('is-error').empty();
-
-    if (!name || !brand || !category || !concentration || !size || !Number.isSafeInteger(price) || price < 1) {
-      $formMessage.addClass('is-error').text('Vui lòng nhập đầy đủ thông tin và giá bán là số nguyên dương.');
-      return;
-    }
-
-    const categoryLabel = existing && category === existing.category && concentration === existing.concentration
-      ? existing.categoryLabel
-      : productStore.makeCategoryLabel(category, concentration);
-    const product = {
-      ...existing,
-      id: existing?.id || `sillage-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      name,
-      brand,
-      category,
-      categoryLabel,
-      audience: $('#product-audience').val(),
-      notes: $('#product-notes').val().trim(),
-      concentration,
-      size,
-      price,
-      image,
-      tone: existing?.tone || 'tone-cocoa',
-      bottleClasses: existing?.bottleClasses || ['bottle-clear', 'bottle-label'],
-      label: existing?.label || name.toUpperCase(),
-      labelSub: existing?.labelSub || brand,
-      origin: existing?.origin || 'SILLAGE · PARFUMERIE',
-      badge: existing?.badge || '',
-      region: existing?.region || 'europe',
-      search: [existing?.search, name, brand, productStore.CATEGORY_LABELS[category], concentration, size].filter(Boolean).join(' '),
-      rating: existing?.rating || 0,
-      reviews: existing?.reviews || 0
-    };
-
-    try {
-      const nextProducts = existing
-        ? products.map((entry) => entry.id === existing.id ? product : entry)
-        : [...products, product];
-      products = productStore.writeProducts(nextProducts);
-      renderAll();
-      closeModal($('#product-modal'));
-      showMessage(existing ? 'Thông tin sản phẩm đã được cập nhật.' : 'Sản phẩm mới đã được thêm vào danh mục.', 'success');
-    } catch (error) {
-      console.error('Không thể lưu sản phẩm.', error);
-      $formMessage.addClass('is-error').text(error.message || 'Không thể lưu sản phẩm. Vui lòng kiểm tra dữ liệu.');
-    }
+    const value = key => $('#product-' + key).val().trim();
+    const data = Object.fromEntries(['id','name','brand','category','origin','region','notes','image','size',
+      'concentration','audience'].map(key => [key, value(key)]));
+    Object.assign(data, {
+      stock: value('stock') === '' ? null : Number(value('stock')),
+      price: Number(value('price')), active: value('active') === '1',
+      version: $('#product-id').data('version')
+    });
+    submitChange(event, 'saveProduct', data, 'Đã lưu sản phẩm.', '#product-form-message');
   }
 
-  function deleteProduct(id) {
-    const product = products.find((entry) => entry.id === id);
-    if (!product || !window.confirm(`Xóa “${product.name}” khỏi danh mục cửa hàng?`)) return;
+  async function deleteProduct(id) {
+    const product = products.find(p => p.id === id);
+    if (!product || !confirm('Ngừng bán ' + product.name + '?')) return;
     try {
-      products = productStore.writeProducts(products.filter((entry) => entry.id !== id));
-      renderAll();
-      showMessage('Sản phẩm đã được xóa khỏi danh mục.', 'success');
-    } catch (error) {
-      console.error('Không thể xóa sản phẩm.', error);
-      showMessage(error.message || 'Không thể xóa sản phẩm.', 'error');
-    }
+      await account.request('deleteProduct', { id, version: product.version });
+      showToast('Đã ngừng bán sản phẩm.', 'success');
+      await refreshWhenVisible();
+    } catch (error) { showMessage(error.message, 'error'); }
   }
 
   function openOrderDetails(id) {
@@ -461,7 +394,10 @@ $(function () {
     currentModalOrderId = order.id;
     $('#order-detail-id').val(order.id);
     $('#order-modal-title').text(`Đơn hàng ${order.id}`);
-    $('#order-detail-status').val(order.status);
+    const terminal = ['Đã hủy', 'Hoàn thành'].includes(order.status);
+    $('#order-detail-status').val(order.status).prop('disabled', terminal);
+    $('#order-detail-status option:first').prop('disabled', order.status !== 'Chờ xác nhận');
+    $('#order-status-form button').prop('disabled', terminal);
 
     const $content = $('<div>').addClass('order-detail');
     const $recipient = $('<section>').addClass('order-detail__section');
@@ -487,6 +423,12 @@ $(function () {
     if (order.giftWrap) {
       $itemsSection.append($('<p>').text(`Gói quà: ${order.giftMessage || 'Có thiệp viết tay'}`));
     }
+    $itemsSection.append(
+      $('<p>').text((order.shippingMethod === 'express' ? 'Giao nhanh' : 'Giao tiêu chuẩn') + ' · ' + formatVnd(order.shipping)),
+      $('<p>').text(order.payment === 'cod' ? 'COD' : order.payment.toUpperCase() + ' (minh họa)'),
+      $('<p>').text('Giảm giá ' + (order.voucher || '') + ' · ' + formatVnd(order.discount) + ' · Đổi ' + order.pointsUsed + ' điểm'),
+      $('<p>').text(order.note || '')
+    );
     const $total = $('<div>').addClass('order-detail__total').append(
       $('<span>').text('Tổng thanh toán'),
       $('<strong>').text(formatVnd(order.total))
@@ -498,36 +440,13 @@ $(function () {
 
   function updateOrderStatus(event) {
     event.preventDefault();
-    const id = $('#order-detail-id').val();
-    const status = $('#order-detail-status').val();
-    const order = orders.find((entry) => entry.id === id);
-    if (!order || !validStatuses.includes(status)) return;
-
-    const nextOrders = orders.map((entry) => entry.id === id ? { ...entry, status } : entry);
-    try {
-      const owner = users.find((entry) => entry.email === (order.userEmail || order.recipient.email));
-      if (owner) {
-        account.updateUser(owner.email, (entry) => ({
-          ...entry,
-          orders: entry.orders.map((savedOrder) => savedOrder.id === id
-            ? { ...savedOrder, status }
-            : savedOrder)
-        }));
-      }
-      saveOrders(nextOrders);
-      orders = nextOrders;
-      renderAll();
-      closeModal($('#order-modal'));
-      showMessage(`Trạng thái đơn ${id} đã được cập nhật.`, 'success');
-    } catch (error) {
-      console.error('Không thể cập nhật trạng thái đơn hàng.', error);
-      showMessage(error.message || 'Không thể cập nhật trạng thái đơn hàng.', 'error');
-    }
+    submitChange(event, 'status', { id: currentModalOrderId, status: $('#order-detail-status').val() }, 'Đã cập nhật đơn hàng.');
   }
 
   function openPointsModal(email) {
     const member = users.find((entry) => entry.email === email && entry.role === 'user');
     if (!member) return;
+    pointsRequestId = account.requestId();
     $('#member-points-form')[0].reset();
     $('#points-form-message').empty();
     $('#points-member-email').val(member.email);
@@ -547,29 +466,8 @@ $(function () {
       return;
     }
 
-    try {
-      account.updateUser(email, (member) => {
-        const nextBalance = member.points + adjustment;
-        if (nextBalance < 0) throw new Error('Điểm điều chỉnh không thể làm số dư nhỏ hơn 0.');
-        member.points = nextBalance;
-        if (adjustment > 0) member.lifetimePoints += adjustment;
-        member.pointsHistory = [{
-          id: `admin-adjustment-${Date.now()}`,
-          type: 'admin_adjustment',
-          points: adjustment,
-          description: `Điều chỉnh thủ công: ${reason}`,
-          createdAt: new Date().toISOString()
-        }, ...member.pointsHistory];
-        return member;
-      });
-      users = account.getUsers();
-      renderAll();
-      closeModal($('#points-modal'));
-      showMessage(`Đã điều chỉnh ${adjustment > 0 ? '+' : ''}${adjustment} điểm cho ${email}.`, 'success');
-    } catch (error) {
-      console.error('Không thể điều chỉnh điểm thành viên.', error);
-      $formMessage.addClass('is-error').text(error.message || 'Không thể cập nhật điểm thành viên.');
-    }
+    submitChange(event, 'adjustPoints', { email, amount: adjustment, reason, requestId: pointsRequestId },
+      'Đã cập nhật điểm.', '#points-form-message');
   }
 
   $('[data-admin-tab]').on('click', function () {
@@ -610,22 +508,10 @@ $(function () {
     }
   });
 
-  try {
-    products = productStore.readProducts();
-  } catch (error) {
-    productsLoadFailed = true;
-    console.error('Không thể tải danh sách sản phẩm quản trị.', error);
-    showMessage(error.message || 'Không thể đọc danh sách sản phẩm.', 'error');
-  }
-
-  try {
-    users = account.getUsers();
-    orders = loadOrders();
-  } catch (error) {
-    console.error('Không thể tải dữ liệu đơn hàng hoặc thành viên.', error);
-    showMessage(error.message || 'Không thể đọc đơn hàng/thành viên.', 'error');
-  }
-
+  await refreshWhenVisible();
+  $('[data-admin-tab],[data-admin-tab-link]').on('click', refreshWhenVisible);
+  window.addEventListener('focus', refreshWhenVisible);
+  window.addEventListener('hashchange', () => setTab(location.hash.slice(1), false));
   const requestedTab = window.location.hash.slice(1);
   setTab(Object.prototype.hasOwnProperty.call(tabTitles, requestedTab) ? requestedTab : 'overview', false);
   renderAll();

@@ -1,181 +1,39 @@
 (function (window, document) {
   'use strict';
 
-  const USERS_KEY = 'sillage_users';
-  const SESSION_KEY = 'sillage_user_session';
-  const demoUsers = [
-    {
-      id: 'sillage-admin',
-      name: 'SILLAGE Admin',
-      email: 'admin@sillage.vn',
-      phone: '',
-      password: 'admin123',
-      role: 'admin',
-      points: 0,
-      lifetimePoints: 0,
-      pointsHistory: [],
-      orders: [],
-      defaultAddress: null
-    },
-    {
-      id: 'sillage-customer',
-      name: 'Minh Anh',
-      email: 'khachhang@sillage.vn',
-      phone: '',
-      password: '123456',
-      role: 'user',
-      points: 150,
-      lifetimePoints: 150,
-      pointsHistory: [{
-        id: 'sillage-customer-welcome',
-        type: 'earned',
-        points: 150,
-        description: 'Điểm khởi tạo tài khoản mẫu',
-        createdAt: new Date().toISOString()
-      }],
-      orders: [],
-      defaultAddress: null
-    }
-  ];
+  let user = null;
+  let csrf = '';
+  const getCurrentUser = () => user;
+  const storageId = () => {
+    if (user?.email === 'admin@sillage.vn') return 'sillage-admin';
+    if (user?.email === 'khachhang@sillage.vn') return 'sillage-customer';
+    return user?.id || 'guest';
+  };
+  const requestId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)),
+    n => n.toString(16).padStart(2, '0')).join('');
 
-  function normalizeEmail(email) {
-    return String(email || '').trim().toLowerCase();
-  }
-
-  function normalizeUser(user) {
-    if (!user || typeof user !== 'object' || Array.isArray(user) || !normalizeEmail(user.email)) {
-      throw new TypeError('Dữ liệu tài khoản không hợp lệ.');
-    }
-
-    const points = Number.isSafeInteger(user.points) && user.points >= 0 ? user.points : 0;
-    return {
-      ...user,
-      email: normalizeEmail(user.email),
-      name: typeof user.name === 'string' ? user.name : '',
-      phone: typeof user.phone === 'string' ? user.phone : '',
-      role: user.role === 'admin' ? 'admin' : 'user',
-      points,
-      lifetimePoints: Number.isSafeInteger(user.lifetimePoints) && user.lifetimePoints >= points
-        ? user.lifetimePoints
-        : points,
-      pointsHistory: Array.isArray(user.pointsHistory) ? user.pointsHistory : [],
-      orders: Array.isArray(user.orders) ? user.orders : [],
-      defaultAddress: user.defaultAddress && typeof user.defaultAddress === 'object'
-        ? user.defaultAddress
-        : null
-    };
-  }
-
-  function readUsers() {
-    const serialized = window.localStorage.getItem(USERS_KEY);
-    if (serialized === null) return [];
-
-    const parsed = JSON.parse(serialized);
-    if (!Array.isArray(parsed)) {
-      throw new TypeError('Danh sách tài khoản đã lưu không đúng định dạng.');
-    }
-    return parsed.map(normalizeUser);
-  }
-
-  function writeUsers(users) {
-    window.localStorage.setItem(USERS_KEY, JSON.stringify(users));
-  }
-
-  function ensureDemoUsers() {
-    const users = readUsers();
-    let changed = false;
-
-    demoUsers.forEach((demoUser) => {
-      if (!users.some((user) => user.email === demoUser.email)) {
-        users.push({ ...demoUser });
-        changed = true;
-      }
+  async function request(action, data) {
+    if (location.protocol === 'file:') throw new Error('Hãy mở website qua máy chủ PHP theo README.');
+    if (action !== 'session') await ready;
+    const response = await fetch('api/store.php?action=' + encodeURIComponent(action), {
+      method: data ? 'POST' : 'GET',
+      cache: 'no-store',
+      credentials: 'same-origin',
+      headers: data ? { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf } : {},
+      body: data ? JSON.stringify(data) : undefined
     });
-
-    if (changed) writeUsers(users);
-  }
-
-  function getCurrentUser() {
-    const email = normalizeEmail(window.localStorage.getItem(SESSION_KEY));
-    if (!email) return null;
-
-    const user = readUsers().find((entry) => entry.email === email);
-    if (!user) {
-      window.localStorage.removeItem(SESSION_KEY);
-      return null;
+    const result = await response.json();
+    if (!response.ok) {
+      const error = new Error(result.error || 'Không thể xử lý yêu cầu.');
+      error.status = response.status;
+      throw error;
     }
-    return user;
-  }
-
-  function announceAccountChange(user) {
-    renderNavigation();
-    document.dispatchEvent(new CustomEvent('sillage:account-updated', { detail: { user } }));
-  }
-
-  function authenticate(email, password) {
-    const normalizedEmail = normalizeEmail(email);
-    return readUsers().find((user) => user.email === normalizedEmail && user.password === password) || null;
-  }
-
-  function setCurrentUser(email) {
-    const normalizedEmail = normalizeEmail(email);
-    const user = readUsers().find((entry) => entry.email === normalizedEmail);
-    if (!user) throw new Error('Không tìm thấy tài khoản cần đăng nhập.');
-
-    window.localStorage.setItem(SESSION_KEY, normalizedEmail);
-    announceAccountChange(user);
-    return user;
-  }
-
-  function logout() {
-    window.localStorage.removeItem(SESSION_KEY);
-    announceAccountChange(null);
-  }
-
-  function createUser(details) {
-    const users = readUsers();
-    const email = normalizeEmail(details.email);
-    if (users.some((user) => user.email === email)) {
-      throw new Error('Email này đã được đăng ký.');
+    if (result.csrf) csrf = result.csrf;
+    if ('user' in result && JSON.stringify(result.user) !== JSON.stringify(user)) {
+      user = result.user;
+      renderNavigation();
     }
-
-    const user = normalizeUser({
-      id: `sillage-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      name: details.name.trim(),
-      email,
-      phone: details.phone.trim(),
-      password: details.password,
-      role: 'user',
-      points: 50,
-      lifetimePoints: 50,
-      pointsHistory: [{
-        id: `welcome-${Date.now()}`,
-        type: 'earned',
-        points: 50,
-        description: 'Điểm chào mừng thành viên SILLAGE',
-        createdAt: new Date().toISOString()
-      }],
-      orders: [],
-      defaultAddress: null
-    });
-
-    users.push(user);
-    writeUsers(users);
-    return user;
-  }
-
-  function updateUser(email, updater) {
-    if (typeof updater !== 'function') throw new TypeError('Thiếu hàm cập nhật tài khoản.');
-    const normalizedEmail = normalizeEmail(email);
-    const users = readUsers();
-    const index = users.findIndex((user) => user.email === normalizedEmail);
-    if (index < 0) throw new Error('Không tìm thấy tài khoản cần cập nhật.');
-
-    const updatedUser = normalizeUser(updater({ ...users[index] }) || users[index]);
-    users[index] = updatedUser;
-    writeUsers(users);
-    announceAccountChange(updatedUser);
-    return updatedUser;
+    return result;
   }
 
   function createElement(tag, className, text) {
@@ -192,6 +50,7 @@
     const user = getCurrentUser();
     containers.forEach((container) => {
       container.classList.add('account-nav');
+      container.classList.toggle('account-nav--signed-in', Boolean(user));
       container.replaceChildren();
       if (!user) {
         const login = createElement('a', 'account-nav__login', 'Đăng nhập');
@@ -242,10 +101,11 @@
     });
   }
 
-  document.addEventListener('click', (event) => {
+  document.addEventListener('click', async (event) => {
     const logoutButton = event.target.closest('[data-account-logout]');
     if (logoutButton) {
-      logout();
+      try { await request('logout', {}); }
+      catch (error) { alert(error.message); return; }
       window.location.assign('index.html');
       return;
     }
@@ -268,24 +128,12 @@
     });
   });
 
-  window.SillageAccount = Object.freeze({
-    USERS_KEY,
-    SESSION_KEY,
-    authenticate,
-    createUser,
-    ensureDemoUsers,
-    getCurrentUser,
-    getUsers: readUsers,
-    logout,
-    renderNavigation,
-    setCurrentUser,
-    updateUser
+  const ready = request('session').then(() => renderNavigation()).catch(showNavigationError);
+  window.SillageAccount = Object.freeze({ ready, request, getCurrentUser, storageId, requestId });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) location.reload();
   });
-
-  try {
-    ensureDemoUsers();
-    renderNavigation();
-  } catch (error) {
-    showNavigationError(error);
+  if (location.protocol === 'file:') {
+    document.body.textContent = 'Sillage cần PHP và MySQL. Hãy khởi chạy máy chủ theo README rồi mở http://127.0.0.1:8072/.';
   }
 })(window, document);

@@ -31,7 +31,7 @@ $(function () {
     switchTab(this.dataset.authTab);
   });
 
-  $('#login-form').on('submit', function (event) {
+  $('#login-form').on('submit', async function (event) {
     event.preventDefault();
     showMessage('', '');
     const email = $('#login-email').val().trim();
@@ -42,19 +42,14 @@ $(function () {
     }
 
     try {
-      const user = account.authenticate(email, password);
-      if (!user) {
-        showMessage('Email hoặc mật khẩu chưa chính xác.', 'error');
-        return;
-      }
-      account.setCurrentUser(user.email);
+      const { user } = await account.request('login', { email, password });
       window.location.assign(getRedirect(user, false));
     } catch (error) {
       handleError(error);
     }
   });
 
-  $('#register-form').on('submit', function (event) {
+  $('#register-form').on('submit', async function (event) {
     event.preventDefault();
     showMessage('', '');
     const details = {
@@ -82,8 +77,7 @@ $(function () {
     }
 
     try {
-      const user = account.createUser(details);
-      account.setCurrentUser(user.email);
+      const { user } = await account.request('register', details);
       window.location.assign(getRedirect(user, true));
     } catch (error) {
       handleError(error);

@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   let activeCategory = 'all';
   let activeRegion = 'all';
   const search = document.querySelector('#product-search');
@@ -69,7 +69,8 @@ document.addEventListener('DOMContentLoaded', () => {
     addButton.type = 'button';
     addButton.dataset.name = product.name;
     addButton.dataset.productId = product.id;
-    addButton.textContent = 'Thêm vào giỏ';
+    addButton.disabled = product.stock === 0;
+    addButton.textContent = product.stock ? 'Thêm vào giỏ' : 'Hết hàng';
     bottom.append(price, addButton);
     info.append(bottom);
     const detailUrl = `product.html?id=${encodeURIComponent(product.id)}`;
@@ -92,28 +93,27 @@ document.addEventListener('DOMContentLoaded', () => {
     products.forEach(product => productsById.set(product.id, product));
     productGrid.replaceChildren(...products.map(makeProductCard));
     document.querySelectorAll('[data-perfume]').forEach(slide => {
-      const item = products.find(product => product.name === slide.dataset.perfume);
+      const item = products.find(product => product.id === slide.dataset.slug);
       if (item) slide.querySelector('a').href = `product.html?id=${encodeURIComponent(item.id)}`;
     });
   }
 
+  let freeFrom;
   try {
     if (!productStore) throw new Error('Không tải được kho sản phẩm SILLAGE.');
-    const products = productStore.readProducts();
+    const result = await productStore.readProducts();
+    const products = result.products;
+    freeFrom = result.freeFrom;
     const rest = products.slice(4).sort((a,b) => Number(b.badge === 'MỚI') - Number(a.badge === 'MỚI'));
     renderProductCards([...products.slice(0,4), ...rest]);
   } catch (error) {
     console.error('Không thể đồng bộ danh sách sản phẩm.', error);
     const message = document.querySelector('#product-data-message');
     if (message) {
-      message.textContent = 'Không thể đồng bộ sản phẩm đã lưu. Vui lòng kiểm tra dữ liệu trình duyệt.';
+      message.textContent = 'Không tải được sản phẩm. Hãy kiểm tra máy chủ PHP và MySQL.';
       message.hidden = false;
     }
-  }
-  if (productStore) {
-    window.addEventListener('storage', (event) => {
-      if (event.key === productStore.KEY) window.location.reload();
-    });
+    return;
   }
 
   const cards = [...document.querySelectorAll('.product-card')];
@@ -238,12 +238,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }));
   filterProducts();
   SillageReviews.ready.then(refreshScores);
-  window.addEventListener('pageshow', e => {
-    if (!e.persisted) return;
-    SillageReviews.sync().then(refreshScores);
-    cart = readCart();
-    renderCart();
-  });
 
   function getCardName(card) {
     return card.querySelector('h3')?.textContent.trim() || '';
@@ -409,7 +403,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   const CART_KEY = 'sillage_cart';
-  const FREE_SHIPPING_THRESHOLD = 5000000;
+  const FREE_SHIPPING_THRESHOLD = freeFrom;
   const allowedSamples = [
     'Hoa hồng & mẫu đơn',
     'Cam bergamot',
@@ -453,28 +447,15 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const items = savedCart.items
-        .filter((item) => item && typeof item.id === 'string' && typeof item.name === 'string')
-        .map((item) => ({
-          id: item.id,
-          name: item.name,
-          brand: typeof item.brand === 'string' ? item.brand : '',
-          size: typeof item.size === 'string' ? item.size : '',
-          concentration: typeof item.concentration === 'string' ? item.concentration : '',
-          price: Number.isSafeInteger(item.price) && item.price >= 0 ? item.price : 0,
-          quantity: Number.isSafeInteger(item.quantity) && item.quantity > 0 ? item.quantity : 1,
-          image: safeImageSource(item.image) || productsById.get(item.id)?.image || '',
-          visual: {
-            tone: typeof item.visual?.tone === 'string' && /^tone-[a-z0-9-]+$/.test(item.visual.tone) ? item.visual.tone : 'tone-cocoa',
-            bottleClasses: Array.isArray(item.visual?.bottleClasses)
-              ? item.visual.bottleClasses.filter((name) => typeof name === 'string' && /^bottle-[a-z0-9-]+$/.test(name))
-              : [],
-            label: typeof item.visual?.label === 'string' ? item.visual.label : '',
-            labelSub: typeof item.visual?.labelSub === 'string' ? item.visual.labelSub : ''
-          }
+        .filter(item => productsById.has(item?.id) && productsById.get(item.id).stock > 0)
+        .map(item => ({
+          ...cartProduct(productsById.get(item.id)),
+          quantity: Number.isSafeInteger(item.quantity) && item.quantity > 0 ? item.quantity : 1
         }));
-
+      if (items.length !== savedCart.items.length) showCartToast('Đã bỏ sản phẩm hết hàng hoặc ngừng bán khỏi giỏ.');
       return {
         items,
+        requestId: savedCart.requestId,
         samples: Array.isArray(savedCart.samples)
           ? [...new Set(savedCart.samples.filter((sample) => allowedSamples.includes(sample)))].slice(0, 2)
           : [],
@@ -488,21 +469,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function safeImageSource(source) {
-    if (typeof source !== 'string' || source.trim() === '') return '';
-
+  function saveCart(changed = true) {
     try {
-      const url = new URL(source, window.location.href);
-      return ['http:', 'https:', 'file:'].includes(url.protocol) ? url.href : '';
-    } catch (error) {
-      console.error('Đường dẫn hình ảnh sản phẩm không hợp lệ.', error);
-      return '';
-    }
-  }
-
-  function saveCart() {
-    try {
-      window.localStorage.setItem(CART_KEY, JSON.stringify(cart));
+      if (changed || !cart.requestId) cart.requestId = SillageAccount.requestId();
+      const items = cart.items.map(({ id, quantity }) => ({ id, quantity }));
+      window.localStorage.setItem(CART_KEY, JSON.stringify({ ...cart, items }));
     } catch (error) {
       console.error('Không thể lưu giỏ hàng vào localStorage.', error);
       showCartToast('Không thể lưu giỏ hàng trên thiết bị này.');
@@ -513,49 +484,9 @@ document.addEventListener('DOMContentLoaded', () => {
     return `${new Intl.NumberFormat('vi-VN').format(amount)}₫`;
   }
 
-  function getProductFromCard(card) {
-    const product = productsById.get(card.dataset.productId);
-    if (product) {
-      const {id, name, brand, size, concentration, price, image, tone, bottleClasses, label, labelSub} = product;
-      return {id, name, brand, size, concentration, price, image, visual: {tone, bottleClasses, label, labelSub}};
-    }
-    const name = getCardName(card);
-    const brandParts = getCardBrand(card).split('·').map((part) => part.trim()).filter(Boolean);
-    const categoryParts = (card.querySelector('.category-label')?.textContent || '')
-      .split('·')
-      .map((part) => part.trim())
-      .filter(Boolean);
-    const price = Number(getCardPrice(card).replace(/[^\d]/g, ''));
-    const thumb = card.querySelector('.product-thumb');
-    const bottle = thumb?.querySelector('.product-bottle');
-    const bottleLabel = bottle?.querySelector('i');
-    const labelClone = bottleLabel?.cloneNode(true);
-    const labelSub = labelClone?.querySelector('small')?.textContent.trim() || '';
-    labelClone?.querySelectorAll('small').forEach((small) => small.remove());
-    labelClone?.querySelectorAll('br').forEach((lineBreak) => lineBreak.replaceWith(' '));
-    const image = thumb?.querySelector('img');
-    const tone = [...(thumb?.classList || [])].find((className) => /^tone-[a-z0-9-]+$/.test(className)) || 'tone-cocoa';
-    const bottleClasses = [...(bottle?.classList || [])]
-      .filter((className) => className.startsWith('bottle-') && /^bottle-[a-z0-9-]+$/.test(className));
-    const id = card.dataset.productId || normalize(`${brandParts.join('-')}-${categoryParts.join('-')}-${name}`)
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '');
-
-    return {
-      id,
-      name,
-      brand: brandParts[0] || '',
-      size: brandParts.slice(1).join(' · '),
-      concentration: categoryParts[categoryParts.length - 1] || '',
-      price: Number.isSafeInteger(price) ? price : 0,
-      image: safeImageSource(image?.getAttribute('src')),
-      visual: {
-        tone,
-        bottleClasses,
-        label: labelClone?.innerText.trim() || name,
-        labelSub
-      }
-    };
+  function cartProduct(product) {
+    const { id, name, brand, size, concentration, price, image, tone, bottleClasses, label, labelSub } = product;
+    return { id, name, brand, size, concentration, price, image, visual: { tone, bottleClasses, label, labelSub } };
   }
 
   function buildCartVisual(item) {
@@ -742,6 +673,9 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    if (action === 'increase' && item.quantity >= Math.min(99, productsById.get(item.id).stock)) {
+      return showCartToast('Đã đạt số lượng có thể mua.');
+    }
     item.quantity += action === 'increase' ? 1 : -1;
     item.quantity = Math.max(1, item.quantity);
     updateCart();
@@ -777,6 +711,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   $('#cart-checkout').on('click', function (event) {
+    if (cart.items.length) saveCart(false);
     if (cart.items.length === 0) {
       event.preventDefault();
       showCartToast('Hãy thêm sản phẩm trước khi thanh toán.');
@@ -784,9 +719,12 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   $('.btn-add-cart').on('click', function () {
-    const product = getProductFromCard(this.closest('.product-card'));
+    const product = cartProduct(productsById.get(this.dataset.productId));
     const existing = cart.items.find((item) => item.id === product.id);
 
+    if (existing && existing.quantity >= Math.min(99, productsById.get(product.id).stock)) {
+      return showCartToast('Đã đạt số lượng có thể mua.');
+    }
     if (existing) {
       existing.quantity += 1;
     } else {
@@ -810,4 +748,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let cart = readCart();
   renderCart();
+  window.addEventListener('storage', event => {
+    if (event.key === CART_KEY) { cart = readCart(); renderCart(); }
+  });
 });
