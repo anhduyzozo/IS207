@@ -91,38 +91,38 @@
     ["Dylan Blue Pour Homme",{"audience":"Nam","notes":"Bưởi, lá hoa tím và tiêu đen"}],
   ]);
   const CATALOG_IMAGES = new Map([
-    ["Terre d’Hermès","catalog/nuoc-hoa-terre-dhermes.webp"],
-    ["La Vie Est Belle","catalog/la-vie-est-belle.webp"],
-    ["Wood Sage & Sea Salt","catalog/wood-sage-sea-salt.webp"],
-    ["Black Opium","catalog/black-opium-edp.webp"],
-    ["Eros","catalog/nuoc-hoa-versace-eros.webp"],
-    ["Miss Dior Blooming Bouquet","catalog/miss-dior-blooming-bouquet-edt.webp"],
-    ["Gypsy Water","catalog/gypsy-water.webp"],
-    ["Lost Cherry","catalog/nuoc-hoa-tom-ford-lost-cherry.webp"],
-    ["Daisy","catalog/daisy-edt.webp"],
-    ["Replica Sailing Day","catalog/replica-sailing-day.webp"],
-    ["Toy Boy","catalog/moschino-toy-boy.webp"],
-    ["English Pear & Freesia","catalog/english-pear-freesia.webp"],
-    ["Bal d’Afrique","catalog/byredo-bal-dafrique.webp"],
-    ["Bright Crystal","catalog/bright-crystal-edt.webp"],
-    ["Light Blue Pour Femme","catalog/light-blue-pour-femme.webp"],
-    ["Dylan Blue Pour Homme","catalog/dylan-blue-edt.webp"],
-    ['Coco Mademoiselle', 'COCOMADEMOISELLE121.avif'],
-    ['Sauvage Eau de Parfum', 'catalog/sauvage-edp.webp'],
-    ['Libre Eau de Parfum', 'catalog/ysl-libre.webp'],
-    ['By the Fireplace', 'catalog/replica-by-the-fireplace.webp'],
-    ['Santal 33', 'catalog/santal-33.webp'],
-    ['Black Orchid', 'catalog/black-orchid-edp.webp'],
-    ['Acqua di Giò', 'catalog/acqua-di-gio-pour-homme.webp'],
-    ['Good Girl', 'catalog/good-girl.webp'],
-    ['Versace Pour Homme', 'catalog/versace-pour-homme-edt.webp'],
-    ['Encre Noire', 'catalog/encre-noire.webp'],
-    ['Le Male Le Parfum', 'catalog/le-male-le-parfum.webp'],
-    ['Delina', 'catalog/parfums-de-marly-delina.webp'],
-    ['Peony & Blush Suede', 'catalog/peony-blush-suede.webp'],
-    ['So Scandal', 'catalog/jean-paul-gaultier-so-scandal.webp'],
-    ['Replica Autumn Vibes', 'catalog/autumn-vibes.webp'],
-    ['Replica Beach Walk 30 ml', 'catalog/replica-beach-walk.webp'],
+    ["Terre d’Hermès", { file: "catalog/nuoc-hoa-terre-dhermes.webp", extras: 3 }],
+    ["La Vie Est Belle", { file: "catalog/la-vie-est-belle.webp", extras: 4 }],
+    ["Wood Sage & Sea Salt", { file: "catalog/wood-sage-sea-salt.webp", extras: 3 }],
+    ["Black Opium", { file: "catalog/black-opium-edp.webp", extras: 4 }],
+    ["Eros", { file: "catalog/nuoc-hoa-versace-eros.webp", extras: 3 }],
+    ["Miss Dior Blooming Bouquet", { file: "catalog/miss-dior-blooming-bouquet-edt.webp", extras: 3 }],
+    ["Gypsy Water", { file: "catalog/gypsy-water.webp", extras: 3 }],
+    ["Lost Cherry", { file: "catalog/nuoc-hoa-tom-ford-lost-cherry.webp", extras: 3 }],
+    ["Daisy", { file: "catalog/daisy-edt.webp", extras: 2 }],
+    ["Replica Sailing Day", { file: "catalog/replica-sailing-day.webp", extras: 3 }],
+    ["Toy Boy", { file: "catalog/moschino-toy-boy.webp", extras: 2 }],
+    ["English Pear & Freesia", { file: "catalog/english-pear-freesia.webp", extras: 3 }],
+    ["Bal d’Afrique", { file: "catalog/byredo-bal-dafrique.webp", extras: 4 }],
+    ["Bright Crystal", { file: "catalog/bright-crystal-edt.webp", extras: 3 }],
+    ["Light Blue Pour Femme", { file: "catalog/light-blue-pour-femme.webp", extras: 3 }],
+    ["Dylan Blue Pour Homme", { file: "catalog/dylan-blue-edt.webp", extras: 2 }],
+    ["Coco Mademoiselle", { file: "COCOMADEMOISELLE121.avif", extras: 4 }],
+    ["Sauvage Eau de Parfum", { file: "catalog/sauvage-edp.webp", extras: 3 }],
+    ["Libre Eau de Parfum", { file: "catalog/ysl-libre.webp", extras: 4 }],
+    ["By the Fireplace", { file: "catalog/replica-by-the-fireplace.webp", extras: 2 }],
+    ["Santal 33", { file: "catalog/santal-33.webp", extras: 3 }],
+    ["Black Orchid", { file: "catalog/black-orchid-edp.webp", extras: 3 }],
+    ["Acqua di Giò", { file: "catalog/acqua-di-gio-pour-homme.webp", extras: 3 }],
+    ["Good Girl", { file: "catalog/good-girl.webp", extras: 3 }],
+    ["Versace Pour Homme", { file: "catalog/versace-pour-homme-edt.webp", extras: 3 }],
+    ["Encre Noire", { file: "catalog/encre-noire.webp", extras: 3 }],
+    ["Le Male Le Parfum", { file: "catalog/le-male-le-parfum.webp", extras: 3 }],
+    ["Delina", { file: "catalog/parfums-de-marly-delina.webp", extras: 3 }],
+    ["Peony & Blush Suede", { file: "catalog/peony-blush-suede.webp", extras: 2 }],
+    ["So Scandal", { file: "catalog/jean-paul-gaultier-so-scandal.webp", extras: 4 }],
+    ["Replica Autumn Vibes", { file: "catalog/autumn-vibes.webp", extras: 3 }],
+    ["Replica Beach Walk 30 ml", { file: "catalog/replica-beach-walk.webp", extras: 3 }],
   ]);
 
   function normalize(value) {
@@ -162,6 +162,16 @@
     const style = CATEGORY_STYLES[category];
     if (!style) throw new TypeError('Nhóm hương sản phẩm không hợp lệ.');
     return `${style} · ${concentration}`;
+  }
+
+  // Do not show the old gallery if an admin replaced the catalog photo.
+  function mediaFor(product) {
+    const entry = CATALOG_IMAGES.get(product.name);
+    const photos = product.image ? [product.image] : [];
+    if (!entry || product.image !== 'assets/images/' + entry.file) return { photos, clip: '' };
+    const id = entry.file.split('/').pop().replace(/\.[^.]+$/, '');
+    for (let n = 1; n <= entry.extras; n++) photos.push(`assets/images/gallery/${id}-${n}.webp`);
+    return { photos, clip: `assets/previews/${id}.mp4` };
   }
 
   function normalizeProduct(input) {
@@ -206,7 +216,7 @@
     product.audience = ['Nam','Nữ','Unisex'].includes(input.audience) ? input.audience : profile?.audience || 'Unisex';
     product.notes = typeof input.notes === 'string' ? input.notes : profile?.notes || '';
     // Resolve images at read time as older saved catalogs have empty image fields.
-    const file = CATALOG_IMAGES.get(product.name);
+    const file = CATALOG_IMAGES.get(product.name)?.file;
     const catalogImage = file ? 'assets/images/' + file : '';
     product.image = !input.image || input.image === catalogImage ? catalogImage : safeImageSource(input.image);
     if (!product.id) product.id = getId(product);
@@ -282,6 +292,7 @@
     DEFAULT_PRODUCTS,
     getId,
     makeCategoryLabel,
+    mediaFor,
     normalizeProduct,
     readProducts,
     writeProducts

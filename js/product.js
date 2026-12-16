@@ -45,7 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const current = el('span', '', product.name); current.setAttribute('aria-current', 'page');
     crumb.append(home, el('span', '', '/'), list, el('span', '', '/'), current);
     const layout = el('section', 'detail-layout');
-    const art = el('div', 'detail-image'); art.append(visual(product), SillageFavorites.button(product));
+    const art = SillageGallery.create(product, visual(product), SillageFavorites.button(product));
     const copy = el('div', 'detail-copy');
     const topLink = SillageReviews.ratingLink(product, true);
     copy.append(el('p', 'detail-brand', product.brand), el('h1', '', product.name), topLink, el('p', 'detail-price', money(product.price)));
@@ -88,7 +88,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const ranked = products.filter(item => item.id !== product.id).map((item, index) => ({ item, index, score: (item.category === product.category ? 2 : 0) + (item.brand === product.brand ? 1 : 0) })).filter(entry => entry.score > 0).sort((a, b) => b.score - a.score || a.index - b.index).slice(0, 4);
     for (const { item } of ranked) {
       const link = el('a', 'related-card'); link.href = `product.html?id=${encodeURIComponent(item.id)}`;
-      link.append(visual(item), el('h3', '', item.name), el('p', '', `${item.brand} · ${item.size}`), el('strong', '', money(item.price))); grid.append(link);
+      const media = el('div', 'related-media');
+      media.append(visual(item));
+      link.append(media, el('h3', '', item.name), el('p', '', `${item.brand} · ${item.size}`), el('strong', '', money(item.price)));
+      SillagePreviews.attach(link, media, link, item);
+      grid.append(link);
     }
     if (!ranked.length) related.replaceChildren(heading, el('p', '', 'Chưa có sản phẩm liên quan. Khám phá thêm trong danh sách nước hoa.'));
     const reviews = el('section');

@@ -113,7 +113,7 @@
 .product-photo[src*="encre-noire"] { --zoom: .95; }
 .product-photo[src*="versace"], .product-photo[src*="scandal"] { --zoom: .94; --offset: 5%; }
 .storefront .product-photo:is([src*="santal-33"], [src*="black-orchid"], [src*="acqua-di-gio"], [src*="le-male"], [src*="delina"]) { filter: none; }
-@media (hover:hover) {
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
   .storefront .product-image-link:hover .product-photo { transform: translateY(var(--offset, 1.5%)) scale(calc(var(--zoom, .78) * 1.055)); }
 }
 .storefront .product-badge {

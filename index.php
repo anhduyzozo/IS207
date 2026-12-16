@@ -298,6 +298,7 @@ $products = [
   <script src="js/product-store.js" defer></script>
   <script src="js/reviews.js" defer></script>
   <script src="js/favorites.js" defer></script>
+  <script src="js/previews.js" defer></script>
   <script src="js/main.js" defer></script>
   <link rel="stylesheet" href="assets/css/contact.css">
   <link rel="stylesheet" href="assets/css/home.css">

@@ -44,6 +44,12 @@
 #more-products:hover, .feedback .review-more:hover, .feedback .review-open:hover { background:var(--accent); color:white; }
 .region-note button[aria-pressed=true] { color:var(--accent); font-weight:600; }
 .product-card, .detail-image { position:relative; }
+.related-media { position:relative; isolation:isolate; overflow:hidden; border-radius:5px; }
+.product-preview {
+  position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover;
+  z-index:0; pointer-events:none; opacity:0; transition:opacity .24s ease;
+}
+.product-preview.is-playing { opacity:1; }
 .save-button {
   display:grid; place-items:center; position:absolute; z-index:2; top:13px; right:13px;
   color:#65525a; background:#fffffff2; width:38px; height:38px; border-radius:50%;

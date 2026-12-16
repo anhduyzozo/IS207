@@ -83,6 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
     titleLink.textContent = product.name;
     name.replaceChildren(titleLink);
     card.append(imageLink, info, SillageFavorites.button(product));
+    SillagePreviews.attach(card, thumb, imageLink, product);
     return card;
   }
 
