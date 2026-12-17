@@ -29,6 +29,9 @@ header,
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 110px; }
+/* The search field is already inside the sticky header. Keep the caret in view
+   without applying the anchor offset on every keystroke. */
+html:has(#product-search:focus) { scroll-padding-top: 0; }
 @keyframes enter-page {
   from { opacity:.45; transform:translateY(6px); }
   to { opacity:1; transform:translateY(0); }

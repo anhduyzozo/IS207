@@ -347,11 +347,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     search.setAttribute('aria-activedescendant', `search-suggestion-${suggestionIndex}`);
   }
 
+  const header = document.querySelector('.site-header');
+  function showSearchResults() {
+    search.blur();
+    const first = productGrid.querySelector('.product-card:not([hidden])') || emptyState;
+    const rect = first.getBoundingClientRect();
+    const top = header.getBoundingClientRect().bottom;
+    if (rect.top < top || rect.top + Math.min(160, rect.height) > innerHeight) {
+      window.scrollBy({ top: rect.top - top - 12 });
+    }
+  }
+
   function selectSuggestion(card) {
     resetFilters();
     search.value = getCardName(card);
     filterProducts();
-    card.scrollIntoView({ block: 'center' });
+    showSearchResults();
   }
 
   document.querySelectorAll('.filter-btn').forEach(button => {
@@ -377,8 +388,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   search.addEventListener('input', () => {
-    resetFilters(false);
-    filterProducts();
+    // Shrinking a long grid under the viewport forces the browser to scroll up.
+    // Keep suggestions live and apply the query on confirmation in that case.
+    if (!search.value.trim() || productGrid.getBoundingClientRect().top >= header.getBoundingClientRect().bottom) {
+      resetFilters(false);
+      filterProducts();
+    }
     renderSuggestions();
   });
   search.addEventListener('keydown', event => {
@@ -392,8 +407,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   search.closest('.search-form').addEventListener('submit', event => {
     event.preventDefault();
     if (suggestionIndex >= 0) selectSuggestion(currentSuggestions[suggestionIndex].card);
-    else { closeSuggestions(); filterProducts(); showProducts(); }
-    search.blur();
+    else { resetFilters(false); filterProducts(); showSearchResults(); }
   });
 
   document.addEventListener('click', (event) => {
